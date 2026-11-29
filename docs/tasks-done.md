@@ -11,7 +11,7 @@
 |----|------|--------|------|------|
 | T1 | Windows runner `CGO_ENABLED=1` 是否自带可用 gcc | P2 | 已验证 | 经凭据授权 `workflow_dispatch` 触发 `release` 工作流（run `46161091091`，SHA `e566306`），`build windows/amd64` job 以 `CGO_ENABLED=1` + 默认标签完整 Fyne GUI 编译 **success**，产出 `dist-windows-amd64`（约 11.9 MB）；证实 Windows runner 自带可用 C 工具链。手动触发按设计跳过 `release` job、不创建 Release |
 | T2 | `macos-latest` 上 darwin/amd64 交叉编译的 SDK 可用性 | P3 | 已验证 | 同一 run `46161091091` 中 `build darwin/amd64` 与 `build darwin/arm64` 均 **success**，分别产出 `dist-darwin-amd64` / `dist-darwin-arm64`（约 11.2 / 11.7 MB）；`package (archives)` 成功，`release-archives` 约 45.9 MB，SDK 可用性确认 |
-| W1 | Windows runner `go test (nogui)` 因路径别名假阴性失败 | P1 | 已完成 | 当前 main CI（run `46152744195` / `46161117075`）的 `windows smoke` job 中 `TestCleanAllCachesFailureSummary` 失败：`t.TempDir()` 返回 8.3 短路径（`RUNNER~1`），而 `platform.ResolveCleanTarget` 经 `EvalSymlinks` 产出规范长路径（`runneradmin`）写入失败汇总，断言按短路径 `Contains` 故失败。修复 `internal/engine/failures_test.go`：断言前对期望路径同样 `EvalSymlinks` 规范化，与产品代码同口径；本机定向测试、`gofmt`、`go vet` 通过。该红灯此前阻塞 T3「同 SHA 全绿」发布门禁 |
+| W1 | Windows runner `go test (nogui)` 因路径别名假阴性失败 | P1 | 已完成 | 当前 main CI（run `46152744195` / `46161117075`）的 `windows smoke` job 中 `TestCleanAllCachesFailureSummary` 失败：`t.TempDir()` 返回 8.3 短路径（`RUNNER~1`），而 `platform.ResolveCleanTarget` 经 `EvalSymlinks` 产出规范长路径（`runneradmin`）写入失败汇总，断言按短路径 `Contains` 故失败。修复 `internal/engine/failures_test.go`：断言前对期望路径同样 `EvalSymlinks` 规范化，与产品代码同口径；本机定向测试、全量 `go test -tags nogui ./...`（8 包全绿）、`gofmt`、`go vet` 均通过。该红灯此前阻塞 T3「同 SHA 全绿」发布门禁，修复待推送后由 CI 复验 |
 
 > 本节由 2026-11-29 按指令复核任务清单时实证归档：T1 / T2 为环境事实确认，W1 为可复现的测试脆弱性修复（非产品缺陷）。T3 依赖真实 `vX.Y.Z` tag 触发 `release` job 校验 `ci.yml` 结论，仍需用户授权打 tag，保留在 [tasks.md](./tasks.md)。
 
