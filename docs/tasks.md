@@ -1,6 +1,6 @@
 # Repo Manager 任务清单 (docs/tasks.md)
 
-> 最后更新：**2026-11-28**（v2.3.16 代码审查修复：功能 5 目录无关、`-json` 失败路径单对象、预演语言不落盘、标签页无障碍与参考界面 / 落地页三语一致性；活动表不变）
+> 最后更新：**2026-11-29 11:17**（任务复核：T1 / T2 经 release 手动触发实证完成、W1 Windows runner 测试路径规范化修复，均归档至 [tasks-done.md 第十七节](./tasks-done.md)；T3 上调为 P1 并换用可授权路径验证；S9 维持进行中）
 > 登记记录：2026-11-25 依据 [ARCHITECTURE.md §7](./ARCHITECTURE.md) 快照登记 S1–S9；2026-11-26 依据同文 §7.4 补充评估登记 S10–S15，并新增「待验证技术细节」T1–T5。责任人默认为维护者（@sutchan）+ AI 协作会话，计划完成时间为明确日期；完成后归档至 [tasks-done.md](./tasks-done.md)。
 > 维护约定：已完成任务归档至 [tasks-done.md](./tasks-done.md)；本文件仅保留进行中 / 待办任务。
 > 全局版本唯一来源：`internal/buildinfo/version.go` 的 `Version`（当前 **2.3.16**）。
@@ -17,6 +17,7 @@
 > 本轮记录（v2.3.14 / 2026-11-28）：全仓代码审查修复——符号链接越界防护（根目录 / 清理目标 / `.next` / `.npmrc`）、功能 1 只删 Node 项目依赖、预演不回写配置、配置原子保存、GUI 执行期禁用语言切换与进度误报、递归深度日志、原始字典校验；补 4 个回归测试文件（现 24 文件 / 73 函数 / 8 包），拆分 `clean.go` / `config.go` 至 ≤200 行；前端补语义化 ID、ARIA 与令牌对齐，移除落地页非页脚版本号；同步 CLI 契约、OPENSPEC、DESIGN-SYSTEM、CHANGELOG 与全部版本展示位。任务状态不变，S9 与 T1–T3 维持原优先级。
 > 本轮记录（v2.3.15 / 2026-11-28）：全量文档一致性收口——统一 5 键配置与示例、CLI 退出码 0/1/2 与 `-json` stdout 单对象契约、13 步门禁与 10 类版本展示位口径、覆盖率 51.0% 基线、符号链接/预演/日志 0600 与轮转说明；清理 `tasks-done.md` 重复归档节与 OPENSPEC 中未登记的进度显示待办。任务状态不变，S9 与 T1–T3 维持原优先级。
 > 本轮记录（v2.3.16 / 2026-11-28）：全仓代码审查修复——Go 侧功能 5 不再校验 `REPO_ROOT`、`-json` 失败路径补单对象输出、`-dry-run -lang` 不回写配置；Web 侧非激活 tabpanel 用 `hidden` 保留 DOM、优化建议三语化、落地页 title / meta 随语言切换；`check:i18n` 扩围到 landing 字典，`check:asset-refs` 改用脚本路径定位。修复归档至 [tasks-done.md 第十六节](./tasks-done.md)；无新增待办，S9 与 T1–T3 维持原优先级。
+> 本轮记录（2026-11-29 11:17）：按指令复核任务清单——无遗留「已完成未归档」条目；以 GitHub Actions 实证推进剩余项：T1 / T2 借 release 手动触发（run `46161091091`）确认 Windows gcc 与 macOS SDK 可用，W1 修复 Windows runner 测试短路径假阴性（详见 [tasks-done.md 第十七节](./tasks-done.md)）；T3 因需真实 tag 触发发版仍受阻，优先级 P2→P1（唯一发布门禁验证项），S9 维持 P3 进行中。
 
 ---
 
@@ -32,16 +33,15 @@
 
 | ID | 待验证项 | 优先级 | 验证方法 | 责任人 | 计划完成 | 状态 |
 |----|----------|:------:|----------|--------|----------|------|
-| T1 | Windows runner `CGO_ENABLED=1` 是否自带可用 gcc | P2 | `workflow_dispatch` 触发发布工作流打包，检查 `windows/amd64` 构建日志与归档产物 | 维护者 + AI 协作会话 | 2026-12-10 | 待验证（受阻：需 workflow_dispatch 权限 / tag 授权） |
-| T3 | tag push 后 `release` job 的 `gh api` 轮询能否等到同 SHA 的 `ci.yml` 结论 | P2 | 首次 `vX.Y.Z` tag 实跑，比对 release / ci 运行时序与结论 | 发布者 @sutchan | 2026-12-20 | 待验证（受阻：需打 tag 触发发版，待用户授权） |
-| T2 | `macos-latest` 上 darwin/amd64 交叉编译的 SDK 可用性 | P3 | 同 T1，核对两项 macOS 归档是否生成 | 维护者 + AI 协作会话 | 2026-12-10 | 待验证（受阻：需 workflow_dispatch 权限 / tag 授权） |
+| T3 | tag push 后 `release` job 的 `gh api` 轮询能否等到同 SHA 的 `ci.yml` 结论 | **P1**（本轮 P2→P1：唯一剩余发布门禁验证项；W1 修复已本地验证，推送后同 SHA 方可全绿） | 打 `vX.Y.Z` tag（须与 `internal/buildinfo/version.go` 一致）触发 `release` 工作流，观察 `release` job 的同 SHA `gh api` 轮询与 `ci.yml` 结论；前置：当前 main 的 `windows-smoke` 红灯已由 W1 修复并待推送验证 | 发布者 @sutchan（需授权打 tag） | 2026-12-20 | 待验证（受阻：需用户授权 tag push 触发发版；手动 `workflow_dispatch` 按设计跳过 `release` job，不可代替） |
 
-> 待验证项与待办的区别：待办是明确的代码 / 文档改动任务；待验证项是对既有 CI 与运行环境事实的确认。T4 / T5 已完成验证并归档至 [tasks-done.md 第十五节](./tasks-done.md)。验证失败即转化为新的 `S` 编号任务并按优先级排期。
+> 待验证项与待办的区别：待办是明确的代码 / 文档改动任务；待验证项是对既有 CI 与运行环境事实的确认。T1 / T2 已于 2026-11-29 借 release 手动触发实证完成并归档至 [tasks-done.md 第十七节](./tasks-done.md)；T4 / T5 归档于第十五节；W1（Windows runner 测试短路径修复）同归档于第十七节。验证失败即转化为新的 `S` 编号任务并按优先级排期。
 
 ## 已完成归档索引
 
 | 批次 | ID | 归档位置 | 迁移时间 |
 |------|----|----------|----------|
+| 2026-11-29 | T1 / T2 / W1 | [tasks-done.md 第十七节](./tasks-done.md) | 2026-11-29 11:17 |
 | v2.3.12 | S4 / S5 / S17、T4 / T5（S7 状态修正） | [tasks-done.md 第十五节](./tasks-done.md) | 2026-11-26 23:14 |
 | v2.3.11 | S1 / S2 / S3 / S6 / S7 / S8 / S10 / S11 / S12 / S13 / S14 / S15 / S16 / S18 | [tasks-done.md 第十四节](./tasks-done.md) | 2026-11-26 17:12 |
 | v2.3.10 | C1–C8 | [tasks-done.md 第十三节](./tasks-done.md) | 2026-11-26 16:23 |

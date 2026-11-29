@@ -1,4 +1,4 @@
-// internal/engine/failures_test.go v2.3.12
+// internal/engine/failures_test.go v2.3.16
 
 package engine
 
@@ -69,8 +69,15 @@ func TestCleanAllCachesFailureSummary(t *testing.T) {
 	if !strings.Contains(err.Error(), "部分操作失败") {
 		t.Fatalf("错误信息应含失败汇总，实际: %v", err)
 	}
-	if !strings.Contains(err.Error(), proj) {
-		t.Fatalf("错误信息应含失败路径 %q，实际: %v", proj, err)
+	// Windows runner 的 t.TempDir() 可能返回 8.3 短路径（RUNNER~1），
+	// 而 ResolveCleanTarget 经 EvalSymlinks 产出规范长路径并写入失败汇总；
+	// 断言前统一规范化，避免平台路径别名造成假阴性。
+	want := proj
+	if resolved, err := filepath.EvalSymlinks(proj); err == nil {
+		want = resolved
+	}
+	if !strings.Contains(err.Error(), want) {
+		t.Fatalf("错误信息应含失败路径 %q，实际: %v", want, err)
 	}
 }
 

@@ -1,9 +1,19 @@
 # Repo Manager 已完成任务 (docs/tasks-done.md)
 
-> 最后更新：**2026-11-28**（新增第十六节：v2.3.16 代码审查修复归档；与 [tasks.md](./tasks.md) 同步时间戳）
-> 本文件归档已完成的任务（来源：用户初始 8 项综合审查任务 + 后续 v1.2.3–v1.2.6 演进 + 本轮剩余任务 + v2.0.0 Go 迁移清单 + v2.3.1 文档体系重新规划 + v2.3.2 任务核查 + v2.3.5 审查复核 + v2.3.8 文档标准化 + v2.3.10 冗余清理 + v2.3.12 剩余任务收口 + v2.3.16 代码审查修复）。
+> 最后更新：**2026-11-29 11:17**（新增第十七节：T1 / T2 经 release 手动触发实证完成、W1 Windows runner 测试路径规范化修复；与 [tasks.md](./tasks.md) 同步时间戳）
+> 本文件归档已完成的任务（来源：用户初始 8 项综合审查任务 + 后续 v1.2.3–v1.2.6 演进 + 本轮剩余任务 + v2.0.0 Go 迁移清单 + v2.3.1 文档体系重新规划 + v2.3.2 任务核查 + v2.3.5 审查复核 + v2.3.8 文档标准化 + v2.3.10 冗余清理 + v2.3.12 剩余任务收口 + v2.3.16 代码审查修复 + 2026-11-29 CI 实证与测试加固）。
 > 未完成事项只在 [tasks.md](./tasks.md) 维护。
-> 结构说明：最新批次（十六→十）按倒序置顶，随后为一～九历史批次；编号沿用归档批次，不按出现顺序排列。
+> 结构说明：最新批次（十七→十）按倒序置顶，随后为一～九历史批次；编号沿用归档批次，不按出现顺序排列。
+
+## 十七、CI 实证与测试加固归档（2026-11-29 11:17）
+
+| ID | 任务 | 优先级 | 状态 | 结果 |
+|----|------|--------|------|------|
+| T1 | Windows runner `CGO_ENABLED=1` 是否自带可用 gcc | P2 | 已验证 | 经凭据授权 `workflow_dispatch` 触发 `release` 工作流（run `46161091091`，SHA `e566306`），`build windows/amd64` job 以 `CGO_ENABLED=1` + 默认标签完整 Fyne GUI 编译 **success**，产出 `dist-windows-amd64`（约 11.9 MB）；证实 Windows runner 自带可用 C 工具链。手动触发按设计跳过 `release` job、不创建 Release |
+| T2 | `macos-latest` 上 darwin/amd64 交叉编译的 SDK 可用性 | P3 | 已验证 | 同一 run `46161091091` 中 `build darwin/amd64` 与 `build darwin/arm64` 均 **success**，分别产出 `dist-darwin-amd64` / `dist-darwin-arm64`（约 11.2 / 11.7 MB）；`package (archives)` 成功，`release-archives` 约 45.9 MB，SDK 可用性确认 |
+| W1 | Windows runner `go test (nogui)` 因路径别名假阴性失败 | P1 | 已完成 | 当前 main CI（run `46152744195` / `46161117075`）的 `windows smoke` job 中 `TestCleanAllCachesFailureSummary` 失败：`t.TempDir()` 返回 8.3 短路径（`RUNNER~1`），而 `platform.ResolveCleanTarget` 经 `EvalSymlinks` 产出规范长路径（`runneradmin`）写入失败汇总，断言按短路径 `Contains` 故失败。修复 `internal/engine/failures_test.go`：断言前对期望路径同样 `EvalSymlinks` 规范化，与产品代码同口径；本机定向测试、`gofmt`、`go vet` 通过。该红灯此前阻塞 T3「同 SHA 全绿」发布门禁 |
+
+> 本节由 2026-11-29 按指令复核任务清单时实证归档：T1 / T2 为环境事实确认，W1 为可复现的测试脆弱性修复（非产品缺陷）。T3 依赖真实 `vX.Y.Z` tag 触发 `release` job 校验 `ci.yml` 结论，仍需用户授权打 tag，保留在 [tasks.md](./tasks.md)。
 
 ## 十六、v2.3.16 代码审查修复归档（2026-11-28）
 
