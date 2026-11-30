@@ -1,4 +1,4 @@
-# Repo Manager 生产就绪规范 (Production Readiness) v2.3.17
+# Repo Manager 生产就绪规范 (Production Readiness) v2.3.18
 
 > **定位**：定义产品达到「可投入生产环境」所需的质量门槛与验收口径，是八类非功能要求的**单一来源**。
 > **权威关系**：本文说「要达到什么程度」；[`CONTRIBUTING.md`](./CONTRIBUTING.md) 说「怎么开发与评审」；[`MAINTAINERS.md`](./MAINTAINERS.md) 说「怎么发布与维护」；[`OPENSPEC.md`](./OPENSPEC.md) 是功能行为契约。
@@ -124,7 +124,7 @@
 ## 6. 部署与回滚流程
 
 ### 6.1 已具备
-- `release.yml` 四阶段：`version` → `build`（4 目标）→ `package`（`RepoManager-v<版本>-<os>-<arch>.zip|.tar.gz` + `SHA256SUMS.txt`）→ `release`（校验同 SHA 其它工作流全绿）。
+- `release.yml` 四阶段：`version` → `build`（4 目标）→ `package`（`RepoManager-v<版本>-<os>-<arch>.zip|.tar.gz` + `SHA256SUMS.txt`，归档内含 `RepoManager/` 顶层目录）→ `release`（校验同 SHA 其它工作流全绿）。
 - 归档命名、校验脚本、产物保留与手动 `workflow_dispatch` 打包见 `CONTRIBUTING.md` §8.4 与 `MAINTAINERS.md` §3。
 
 ### 6.2 现状不足

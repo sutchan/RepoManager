@@ -1,4 +1,4 @@
-# Repo Manager 安装部署指南 v2.3.17
+# Repo Manager 安装部署指南 v2.3.18
 
 > 适用对象：从零把 Repo Manager 跑起来的使用者与 CI 维护者。产品行为契约见 [OPENSPEC.md](./OPENSPEC.md)；接口参数见 [CLI-REFERENCE.md](./CLI-REFERENCE.md)；操作步骤见 [USER-GUIDE.md](./USER-GUIDE.md)。
 
@@ -64,7 +64,7 @@ sudo apt-get install -y \
    Get-FileHash RepoManager-v*-windows-x64.zip -Algorithm SHA256
    ```
 
-4. 解压到任意目录（如 `D:\Tools\RepoManager\`），归档内含可执行文件、`README.MD`、`LICENSE`、`config.example.ini`；
+4. 解压到任意目录（如 `D:\Tools\RepoManager\`）；v2.3.18 起归档内含 `RepoManager/` 顶层目录，可执行文件、`README.MD`、`LICENSE`、`config.example.ini` 均在其内，解压后集中于该目录、不散落当前目录；
 5. （可选）把该目录加入 `PATH`，以便直接运行 `repo-manager`。
 
 ### 2.2 方式二：源码构建

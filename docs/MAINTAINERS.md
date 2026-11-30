@@ -1,4 +1,4 @@
-# Repo Manager 维护者手册 (Maintainers) v2.3.17
+# Repo Manager 维护者手册 (Maintainers) v2.3.18
 
 > **定位**：仓库维护者的操作与决策记录——命名现状、GitHub 仓库设置、发版校验、文档治理、门禁与目录卫生。
 > 使用者请从 [README.MD](../README.MD) 开始；功能行为以 [OPENSPEC.md](./OPENSPEC.md) 为准；编码 / 提交 / 审查规范以 [CONTRIBUTING.md](./CONTRIBUTING.md) 为准；未完成的任务以 [tasks.md](./tasks.md) 为唯一来源。
@@ -74,7 +74,7 @@ frontend
 | 版本权威源 | `internal/buildinfo/version.go` 的 `Version` 常量；同步清单见 [CONTRIBUTING.md §8.2](./CONTRIBUTING.md) |
 | 发布流程 | 见 [CONTRIBUTING.md §8.4](./CONTRIBUTING.md)；工作流实现为 [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) 与 [`.github/workflows/release.yml`](../.github/workflows/release.yml) |
 | 触发与校验 | push `vX.Y.Z` tag；发布前校验 `tag == "v" + Version == package.json.version`，且 [CHANGELOG.MD](../CHANGELOG.MD) 存在 `## [X.Y.Z]` 小节，任一不满足即失败 |
-| Release 资产 | `RepoManager-v<版本>-<os>-<arch>.zip / .tar.gz` 归档（Windows/macOS zip、Linux tar.gz）与 `SHA256SUMS.txt`；`windows/arm64` 因托管 runner 缺交叉工具链、`linux/arm64` 因缺 arm64 架构 GUI 开发库，均暂不产出（发布矩阵仅 4 目标，本地 `scripts/build.ps1` 可补齐） |
+| Release 资产 | `RepoManager-v<版本>-<os>-<arch>.zip / .tar.gz` 归档（Windows/macOS zip、Linux tar.gz）与 `SHA256SUMS.txt`；归档内部以 `RepoManager/` 顶层目录收纳二进制与附带文件（v2.3.18 起）；`windows/arm64` 因托管 runner 缺交叉工具链、`linux/arm64` 因缺 arm64 架构 GUI 开发库，均暂不产出（发布矩阵仅 4 目标，本地 `scripts/build.ps1` 可补齐） |
 | Release 说明 | 从 `CHANGELOG.MD` 对应版本小节提取，标题为 tag 名 |
 | 本机交叉编译 | `scripts/build.ps1` / `scripts/build.sh`，6 目标输出到 `bin/`；缺交叉编译器时跳过并警告 |
 | 回滚流程 | 见 [`PRODUCTION-READINESS.md` §6.3](./PRODUCTION-READINESS.md)：下载上一稳定版归档 → SHA 校验 → 保留 `config.ini` / 日志 → 覆盖二进制 → 版本确认与最小冒烟 |

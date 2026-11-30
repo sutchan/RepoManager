@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [2.3.18] - 2026-11-30
+
+### Changed
+- **Release 归档嵌套目录** - 压缩包内部以 `RepoManager/` 顶层目录收纳可执行文件与 `LICENSE` / `README.MD` / `config.example.ini`，解压后不再散落在当前目录（`scripts/package-release.sh`）；归档文件名与 `SHA256SUMS.txt` 契约不变
+
 ## [2.3.17] - 2026-11-30
 
 ### Fixed

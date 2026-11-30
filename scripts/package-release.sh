@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# scripts/package-release.sh v2.3.3
+# scripts/package-release.sh v2.3.18
 # 将 build job 产出的二进制打包为 <产品名>-v<版本>-<os>-<arch>.<扩展名>，
+# 归档内以 RepoManager/ 顶层目录收纳二进制与附带文件（解压不散落在当前目录）；
 # 生成 SHA256SUMS.txt；仅归档文件进入 Release 资产。
 set -euo pipefail
 shopt -s nullglob
@@ -44,15 +45,15 @@ for bin in repo-manager-*; do
   archive="$PRODUCT-v$VERSION-$os-$arch"
   archive_path="$(pwd)/$archive"
   staging="$(mktemp -d)"
-  cp "$bin" "$staging/$bin"
-  cp ../LICENSE "$staging/LICENSE"
-  cp ../README.MD "$staging/README.MD"
-  cp ../docs/config.example.ini "$staging/config.example.ini"
-  files=("$bin" LICENSE README.MD config.example.ini)
+  mkdir "$staging/$PRODUCT"
+  cp "$bin" "$staging/$PRODUCT/$bin"
+  cp ../LICENSE "$staging/$PRODUCT/LICENSE"
+  cp ../README.MD "$staging/$PRODUCT/README.MD"
+  cp ../docs/config.example.ini "$staging/$PRODUCT/config.example.ini"
   if [ "$os" = "linux" ]; then
-    tar -czf "$archive_path.tar.gz" -C "$staging" "${files[@]}"
+    tar -czf "$archive_path.tar.gz" -C "$staging" "$PRODUCT"
   else
-    (cd "$staging" && zip -q -r "$archive_path.zip" "${files[@]}")
+    (cd "$staging" && zip -q -r "$archive_path.zip" "$PRODUCT")
   fi
   rm -rf "$staging"
   staging=""

@@ -1,4 +1,4 @@
-# Repo Manager 开发规范与贡献指南 v2.3.17
+# Repo Manager 开发规范与贡献指南 v2.3.18
 
 > 本文是 Repo Manager 仓库的**唯一开发规范来源**，规定「如何改代码、如何写文档、如何提交与评审」。
 > 本文存放于 `docs/`；所有贡献者（含 AI 协作会话）在动手前必须阅读本文。
@@ -103,7 +103,7 @@ go run ./cmd/repo-manager -h                # 命令行帮助
 | 落地页 | 原生 HTML / CSS / JS + `landing/assets/version.js` | `landing/` | 当前 |
 | 参考界面 | Next.js 16.3.0 / React 19.2.8 / TS 5 strict / Tailwind 4 / ESLint 9 | `package.json` / `tsconfig.json` | 已弃用，仅遗留预览 |
 | 门禁脚本 | Node 18+（CI 20）+ `scripts/check-*.mjs` | `.github/workflows/ci.yml` | 当前 |
-| 发布打包 | `scripts/package-release.sh`（zip / tar.gz + SHA256SUMS） | `.github/workflows/release.yml` | 当前 |
+| 发布打包 | `scripts/package-release.sh`（zip / tar.gz + SHA256SUMS，归档内含 `RepoManager/` 顶层目录） | `.github/workflows/release.yml` | 当前 |
 
 ### 2.2 Build tag 与运行环境矩阵
 
