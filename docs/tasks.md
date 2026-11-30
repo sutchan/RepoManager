@@ -1,6 +1,6 @@
 # Repo Manager 任务清单 (docs/tasks.md)
 
-> 最后更新：**2026-11-30**（N1 Release 归档嵌套目录改造完成，tag `v2.3.18` 发版验证中；v2.3.17 任务清单收口已归档至 [tasks-done.md 第十八节](./tasks-done.md)）
+> 最后更新：**2026-11-30**（N1 Release 归档嵌套目录完成：`package-release.sh` 归档内以 `RepoManager/` 顶层目录收纳 4 文件，Release [v2.3.18](https://github.com/sutchan/RepoManager/releases/tag/v2.3.18) 已发布并抽样验证嵌套结构与 SHA256 一致，归档至 [tasks-done.md 第十九节](./tasks-done.md)；当前无进行中 / 待办任务，无待验证项）
 > 登记记录：2026-11-25 依据 [ARCHITECTURE.md §7](./ARCHITECTURE.md) 快照登记 S1–S9；2026-11-26 依据同文 §7.4 补充评估登记 S10–S15，并新增「待验证技术细节」T1–T5。责任人默认为维护者（@sutchan）+ AI 协作会话，计划完成时间为明确日期；完成后归档至 [tasks-done.md](./tasks-done.md)。
 > 维护约定：已完成任务归档至 [tasks-done.md](./tasks-done.md)；本文件仅保留进行中 / 待办任务。
 > 全局版本唯一来源：`internal/buildinfo/version.go` 的 `Version`（当前 **2.3.18**）。
@@ -23,15 +23,13 @@
 > 本轮记录（T3 首跑实证 / 2026-11-30）：tag `v2.3.17` 触发 run `46342284816`——**T3 核心问题已实证**：`release` job 的 `gh api` 同 SHA 轮询成功等到 `ci.yml` 结论并放行（R1 修复实战验证）；发版在 Release notes 步骤暴露 R2 潜伏缺陷（`awk -v` 转义吞并导致标题匹配失效，`workflow_dispatch` 跳过 `release` job 故首次执行才暴露），已修复并本地新旧对照验证，归档见 [tasks-done.md 第十八节](./tasks-done.md) R2 行。待移位 tag 重跑收口 T3。
 > 本轮记录（T3 收口 / 2026-11-30）：移位 tag `v2.3.17` 至 R2 修复提交 `cc328da`（重跑前 CI 全绿 run `46343682529`）重跑发版 run `46344026252`——7 job 全绿，`release` job 同 SHA 轮询 / 版本一致性 / Release notes / Release 创建全部 success，Release [v2.3.17](https://github.com/sutchan/RepoManager/releases/tag/v2.3.17) 发布（4 平台归档 + `SHA256SUMS.txt`）。T3 验证通过归档第十八节；至此 S9 / T3 / R1 / R2 全部收口，**当前无进行中 / 待办任务，无待验证项**。
 
-> 本轮记录（v2.3.18 / 2026-11-30）：登记 N1——用户要求 Releases 压缩包内嵌套一层 `RepoManager` 目录。`scripts/package-release.sh` 已改造：staging 以 `RepoManager/` 顶层目录收纳二进制与附带文件后整体打包（本地实测 tar 归档含 `RepoManager/` 四文件，zip 路径随发版实证）；同步 [INSTALL.md §2.1](./INSTALL.md) / [MAINTAINERS.md §3](./MAINTAINERS.md) / [CONTRIBUTING.md](./CONTRIBUTING.md) / [PRODUCTION-READINESS.md §6.2](./PRODUCTION-READINESS.md) 归档结构表述并 bump v2.3.18。发版验证中，完成后归档至 [tasks-done.md 第十九节](./tasks-done.md)。
+> 本轮记录（v2.3.18 / 2026-11-30）：登记并完成 N1——用户要求 Releases 压缩包内嵌套一层 `RepoManager` 目录。`scripts/package-release.sh` 改造：staging 以 `RepoManager/` 顶层目录收纳二进制与附带文件后整体打包，归档名与 `SHA256SUMS.txt` 契约不变；同步 [INSTALL.md §2.1](./INSTALL.md) / [MAINTAINERS.md §3](./MAINTAINERS.md) / [CONTRIBUTING.md](./CONTRIBUTING.md) / [PRODUCTION-READINESS.md §6.2](./PRODUCTION-READINESS.md) 归档结构表述并 bump v2.3.18。发版验证通过（Release v2.3.18 资产实测含 `RepoManager/` 目录、SHA256 比对一致），归档至 [tasks-done.md 第十九节](./tasks-done.md)。
 
 ---
 
 ## 进行中 / 待办
 
-| ID | 任务 | 优先级 | 状态 | 备注 |
-|----|------|--------|------|------|
-| N1 | Release 归档内部嵌套 `RepoManager/` 顶层目录 | P1 | 进行中（打包改造完成，tag `v2.3.18` 发版验证中） | 用户指令（2026-11-30）；`scripts/package-release.sh` staging 改为 `RepoManager/` 目录整体打包，归档名与 `SHA256SUMS.txt` 契约不变；验证要点：Release v2.3.18 资产解压后含 `RepoManager/` 目录 |
+（2026-11-30：N1 已完成并归档至 [tasks-done.md 第十九节](./tasks-done.md)，当前无进行中 / 待办任务。）
 
 > 已知限制（`windows/arm64` 无交叉工具链、`linux/arm64` 缺 arm64 架构开发库）登记于 [MAINTAINERS.md §6](./MAINTAINERS.md)，不属待办。本机无 gcc，`go test -race` 已纳入 `ci.yml`（ubuntu runner）验证，不属待办。
 
@@ -45,6 +43,7 @@
 
 | 批次 | ID | 归档位置 | 迁移时间 |
 |------|----|----------|----------|
+| v2.3.18 | N1 | [tasks-done.md 第十九节](./tasks-done.md) | 2026-11-30 |
 | v2.3.17 | S9 / R1 / R2 / T3 | [tasks-done.md 第十八节](./tasks-done.md) | 2026-11-30 |
 | 2026-11-29 | T1 / T2 / W1 | [tasks-done.md 第十七节](./tasks-done.md) | 2026-11-29 11:17 |
 | v2.3.12 | S4 / S5 / S17、T4 / T5（S7 状态修正） | [tasks-done.md 第十五节](./tasks-done.md) | 2026-11-26 23:14 |

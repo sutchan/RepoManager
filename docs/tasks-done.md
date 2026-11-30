@@ -1,9 +1,17 @@
 # Repo Manager 已完成任务 (docs/tasks-done.md)
 
-> 最后更新：**2026-11-30**（新增第十八节：S9 重评估收口、R1 / R2 发布链路缺陷修复、T3 发版门禁实证完成（Release v2.3.17 已发布）；与 [tasks.md](./tasks.md) 同步时间戳）
-> 本文件归档已完成的任务（来源：用户初始 8 项综合审查任务 + 后续 v1.2.3–v1.2.6 演进 + 本轮剩余任务 + v2.0.0 Go 迁移清单 + v2.3.1 文档体系重新规划 + v2.3.2 任务核查 + v2.3.5 审查复核 + v2.3.8 文档标准化 + v2.3.10 冗余清理 + v2.3.12 剩余任务收口 + v2.3.16 代码审查修复 + 2026-11-29 CI 实证与测试加固 + v2.3.17 任务清单收口与发布门禁实证）。
+> 最后更新：**2026-11-30**（新增第十九节：N1 Release 归档嵌套 `RepoManager/` 目录完成（Release v2.3.18 已发布）；与 [tasks.md](./tasks.md) 同步时间戳）
+> 本文件归档已完成的任务（来源：用户初始 8 项综合审查任务 + 后续 v1.2.3–v1.2.6 演进 + 本轮剩余任务 + v2.0.0 Go 迁移清单 + v2.3.1 文档体系重新规划 + v2.3.2 任务核查 + v2.3.5 审查复核 + v2.3.8 文档标准化 + v2.3.10 冗余清理 + v2.3.12 剩余任务收口 + v2.3.16 代码审查修复 + 2026-11-29 CI 实证与测试加固 + v2.3.17 任务清单收口与发布门禁实证 + v2.3.18 Release 归档嵌套目录）。
 > 未完成事项只在 [tasks.md](./tasks.md) 维护。
-> 结构说明：最新批次（十八→十）按倒序置顶，随后为一～九历史批次；编号沿用归档批次，不按出现顺序排列。
+> 结构说明：最新批次（十九→十）按倒序置顶，随后为一～九历史批次；编号沿用归档批次，不按出现顺序排列。
+
+## 十九、Release 归档嵌套目录归档（2026-11-30）
+
+| ID | 任务 | 优先级 | 状态 | 结果 |
+|----|------|--------|------|------|
+| N1 | Release 归档内部嵌套 `RepoManager/` 顶层目录 | P1 | 已完成 | 用户指令（2026-11-30）：Releases 下载的压缩包内再嵌套一层目录，命名为 `RepoManager`。改造 `scripts/package-release.sh`：staging 建 `RepoManager/` 子目录收纳二进制与 `LICENSE` / `README.MD` / `config.example.ini`，tar / zip 均以 `RepoManager` 为打包单元（脚本头注释同步 v2.3.18），归档文件名与 `SHA256SUMS.txt` 契约不变；本地 git bash 以假二进制实测 tar 归档含 `RepoManager/` 四文件。文档同步：[INSTALL.md §2.1](./INSTALL.md) 解压说明、[MAINTAINERS.md §3](./MAINTAINERS.md) Release 资产、[CONTRIBUTING.md](./CONTRIBUTING.md) 发布打包行、[PRODUCTION-READINESS.md §6.2](./PRODUCTION-READINESS.md) 四阶段描述；bump v2.3.18 全套展示位。发版验证（tag `v2.3.18` → run `46348165550` ci 绿 + release run 全绿）：Release [v2.3.18](https://github.com/sutchan/RepoManager/releases/tag/v2.3.18) 已发布，抽样下载 `windows-x64.zip` / `linux-x64.tar.gz` 实测内部均为 `RepoManager/` 目录含 4 文件（zip 路径同步验证），本地 SHA256 与发布 `SHA256SUMS.txt` 比对一致 |
+
+> 来源：2026-11-30 用户直接指令（Releases 压缩包嵌套 `RepoManager` 目录）。改造、文档同步、版本 bump、发版与资产抽样验证一次完成；本批完成后 [tasks.md](./tasks.md) 无进行中 / 待办任务，亦无待验证项。
 
 ## 十八、任务清单收口与发布门禁实证（2026-11-30）
 
