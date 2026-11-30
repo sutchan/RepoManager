@@ -1,4 +1,4 @@
-# .github/workflows/release.yml v2.3.15
+# .github/workflows/release.yml v2.3.17
 # 发布工作流（行为契约见 docs/CONTRIBUTING.md §8.4）：
 # tag push 或手动触发 → version 读取唯一权威源 → build 多平台矩阵
 # → package 统一打包为 <产品名>-v<版本>-<os>-<arch>.<扩展名> 并保留 artifact
@@ -144,10 +144,13 @@ jobs:
             if [ -z "$STATE" ]; then
               echo "未找到该提交上的其它工作流运行，阻断发布"; exit 1
             fi
+            # 仅当存在「已结束且非 success」的运行才阻断；仍有运行中的继续等待。
+            # 修复 2026-11-30：旧逻辑把「一条已成功完成 + 一条仍在运行」误判为失败并立即阻断。
+            FAILED=$(echo "$STATE" | grep '^completed|' | grep -v '^completed|success$' || true)
+            if [ -n "$FAILED" ]; then
+              echo "存在失败的工作流，阻断发布："; echo "$STATE"; exit 1
+            fi
             if echo "$STATE" | grep -q -v '^completed|success$'; then
-              if echo "$STATE" | grep -q '^completed|'; then
-                echo "存在失败的工作流，阻断发布："; echo "$STATE"; exit 1
-              fi
               echo "工作流仍在运行，等待 20s ($i/30)"; sleep 20; continue
             fi
             echo "该提交的其它工作流均为绿：$SHA"; exit 0
