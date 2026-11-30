@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [2.3.19] - 2026-11-30
+
+### Fixed
+- **GUI 启动即卡死刷屏** - 语言下拉框构造期 `SetSelected` 在 `OnChanged` 已挂回调时被 Fyne 无条件触发，经 `config.Save` → `render()` 重建界面形成无限递归（每层构造一个 Select、窗口永不显示、控制台被 `Translation failure` 三行组刷屏，用户实测 v2.3.17 Windows 构建复现）；改为「先选中后挂回调」并以 `active` 拦截重复选中（`internal/ui/ui.go`，新增回归测试覆盖构造期不回调、构造后变更回调、同语言不回调）
+- **Fyne 翻译缺键报错** - Fyne v2.8.2 内置 15 个 base 语种语言包全部缺 `(Select one)` / `(Parent)` 两键，go-i18n 对非 en 语言缺键必返 `MessageNotFoundErr`，每次构造 Select 均打 `Fyne error: Translation failure` 日志；新增 `internal/ui/fyne_lang.go` 向 15 个 base 语种补注册两键（zh-Hans 给出中文译文，其余语种沿用英文原文不改变可见文案；刻意不注册 zh-Hant，避免 zh-TW 匹配半截语言包导致其余键缺键），补注册幂等且先于任何 Select 构造执行
+
+### Changed
+- **测试计数** - `OPENSPEC.md` §9.3 与 `PRODUCTION-READINESS.md` §2.1 实算更新为 25 个 `*_test.go` / 78 个 `Test*` 函数（`-tags nogui` 73 个；`-tags ci` 另含 5 个 GUI 组件测试）
+- **版本** - bump `2.3.18 → 2.3.19`，按 CONTRIBUTING §8.2 同步全部版本展示位（权威源 `version.go`、`package.json` / `package-lock.json`、徽章与页脚、tokens、14 份文档标题、SECURITY、落地页生成脚本）
+
 ## [2.3.18] - 2026-11-30
 
 ### Changed

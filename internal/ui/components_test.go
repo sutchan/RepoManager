@@ -1,6 +1,6 @@
 //go:build !nogui
 
-// internal/ui/components_test.go v2.3.12
+// internal/ui/components_test.go v2.3.19
 
 package ui
 
@@ -21,7 +21,7 @@ import (
 	"repo-manager/internal/platform"
 )
 
-// TestNewLangSelectComponent 校验语言下拉框三语覆盖与回调（S4）。
+// TestNewLangSelectComponent 校验语言下拉框三语覆盖与回调（S4 + v2.3.19 递归回归）。
 func TestNewLangSelectComponent(t *testing.T) {
 	test.NewApp()
 	defer test.NewApp()
@@ -34,9 +34,16 @@ func TestNewLangSelectComponent(t *testing.T) {
 	if sel.Selected != "简体中文" {
 		t.Fatalf("初始语言应选中简体中文，实际: %q", sel.Selected)
 	}
+	if got != "" {
+		t.Fatalf("构造期不得触发回调（否则 render 无限递归），实际回调: %q", got)
+	}
 	sel.SetSelected("English")
 	if got != i18n.En {
 		t.Fatalf("选择 English 应回调 i18n.En，实际: %q", got)
+	}
+	sel.SetSelected("English")
+	if got != i18n.En {
+		t.Fatalf("重复选中同一语言后回调值不应变化，实际: %q", got)
 	}
 }
 
