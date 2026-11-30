@@ -20,6 +20,7 @@
 > 本轮记录（2026-11-29 11:17）：按指令复核任务清单——无遗留「已完成未归档」条目；以 GitHub Actions 实证推进剩余项：T1 / T2 借 release 手动触发（run `46161091091`）确认 Windows gcc 与 macOS SDK 可用，W1 修复 Windows runner 测试短路径假阴性（详见 [tasks-done.md 第十七节](./tasks-done.md)）；T3 因需真实 tag 触发发版仍受阻，优先级 P2→P1（唯一发布门禁验证项），S9 维持 P3 进行中。
 > 本轮记录（v2.3.17 / 2026-11-30）：全仓审查回归——Go 侧 `-json` 编码错误显式落 stderr、`messages` 缺省规范化为空数组（消除 `_ =` 吞错误）；文档漂移收口：README 参数表补齐 `-scan-depth` / `-json` / `-version` 并修正「无 `-version` 标志」过时表述，测试计数同步为实算 24 文件 / 76 函数（nogui 73 + ci GUI 3）；无超 200 行源码文件，参考界面与落地页语义化 ID 复核齐备。门禁：gofmt / vet(nogui) / go test(nogui 8 包) / lint / tsc / next build / check:docs / check:root-clean / check:asset-refs / check:i18n 全部通过。任务状态不变，S9 与 T1–T3 维持原优先级。
 > 本轮记录（v2.3.17 任务清单收口 / 2026-11-30）：按指令复核任务清单——无「已完成未归档」残留，S9 经重评估收口为常态维护规则（归档 [tasks-done.md 第十八节](./tasks-done.md)）；推进 T3 前置检查发现 `release` 门禁同 SHA 轮询误判竞态（R1，P1）并修复（五组状态组合本地验证）；CI 实证 W1 修复后 main 全绿（run `46338113512`）。T3 进入执行：经用户指令授权以 tag `v2.3.17` 触发发版验证。
+> 本轮记录（T3 首跑实证 / 2026-11-30）：tag `v2.3.17` 触发 run `46342284816`——**T3 核心问题已实证**：`release` job 的 `gh api` 同 SHA 轮询成功等到 `ci.yml` 结论并放行（R1 修复实战验证）；发版在 Release notes 步骤暴露 R2 潜伏缺陷（`awk -v` 转义吞并导致标题匹配失效，`workflow_dispatch` 跳过 `release` job 故首次执行才暴露），已修复并本地新旧对照验证，归档见 [tasks-done.md 第十八节](./tasks-done.md) R2 行。待移位 tag 重跑收口 T3。
 
 ---
 
@@ -33,7 +34,7 @@
 
 | ID | 待验证项 | 优先级 | 验证方法 | 责任人 | 计划完成 | 状态 |
 |----|----------|:------:|----------|--------|----------|------|
-| T3 | tag push 后 `release` job 的 `gh api` 轮询能否等到同 SHA 的 `ci.yml` 结论 | **P1**（2026-11-30 重评估维持 P1：唯一剩余发布门禁验证项；本轮经用户指令授权执行） | 打 `vX.Y.Z` tag（须与 `internal/buildinfo/version.go` 一致）触发 `release` 工作流，观察 `release` job 的同 SHA `gh api` 轮询与 `ci.yml` 结论；前置已满足：W1 修复经 CI run `46338113512`（SHA `3da9c8c`）全绿证实，R1 门禁误判竞态已修复 | 发布者 @sutchan | 2026-12-20 | 执行中（2026-11-30：用户指令授权 tag push，以 v2.3.17 触发验证） |
+| T3 | tag push 后 `release` job 的 `gh api` 轮询能否等到同 SHA 的 `ci.yml` 结论 | **P1**（2026-11-30 重评估维持 P1：唯一剩余发布门禁验证项；本轮经用户指令授权执行） | 打 `vX.Y.Z` tag（须与 `internal/buildinfo/version.go` 一致）触发 `release` 工作流，观察 `release` job 的同 SHA `gh api` 轮询与 `ci.yml` 结论；前置已满足：W1 修复经 CI run `46341896761`（SHA `7ac9dbb`）全绿证实，R1 门禁误判竞态已修复 | 发布者 @sutchan | 2026-12-20 | 执行中（2026-11-30）：首跑 run `46342284816` **核心问题已实证**——`gh api` 同 SHA 轮询步骤成功等到 `ci.yml` 结论放行（该 SHA 并存分支触发 + tag 触发两条 `ci` 运行，R1 修复经实战验证）；发版在 Release notes 步骤暴露 R2 潜伏缺陷（已修复，见 [tasks-done.md 第十八节](./tasks-done.md)），待移位 tag 重跑收口 |
 
 > 待验证项与待办的区别：待办是明确的代码 / 文档改动任务；待验证项是对既有 CI 与运行环境事实的确认。T1 / T2 已于 2026-11-29 借 release 手动触发实证完成并归档至 [tasks-done.md 第十七节](./tasks-done.md)；T4 / T5 归档于第十五节；W1（Windows runner 测试短路径修复）同归档于第十七节。验证失败即转化为新的 `S` 编号任务并按优先级排期。
 

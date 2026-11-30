@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file.
 ## [2.3.17] - 2026-11-30
 
 ### Fixed
+- **发版 Release notes 提取失效** - `release` job 的 `awk -v pat="^## \\[$V\\]"` 转义被 awk 吞成裸字符类，永远匹配不上 `## [X.Y.Z]` 标题、误报「CHANGELOG 中未找到小节」（首次 tag 触发发版实测暴露）；改用 `index()` 精确匹配标题前缀，已本地实测新旧对照
 - **发布门禁误判** - `release` job 的同 SHA 工作流轮询在「已有成功完成记录 + 其它仍在运行」时被误判为失败并立即阻断发布；改为仅对「已结束且非 success」的运行阻断，仍有运行中则继续等待（已用五组状态组合本地验证判定逻辑）
 - **`-json` 编码健壮性** - JSON 结果编码失败时诊断写入 stderr，不再以 `_ =` 静默吞掉编码错误（对齐 CONTRIBUTING §4.6）；`messages` 缺省规范化为空数组，保证 stdout 单对象契约字段类型稳定
 - **README CLI 参数对齐** - 参数表补齐 `-scan-depth` / `-json` / `-version` 三行，修正「无 `-version` 标志」的过时表述，非数字参数解析说明对齐 OPENSPEC §4.3
