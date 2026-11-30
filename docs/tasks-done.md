@@ -1,19 +1,20 @@
 # Repo Manager 已完成任务 (docs/tasks-done.md)
 
-> 最后更新：**2026-11-30**（新增第十八节：S9 重评估转常态维护规则归档、R1 `release` 门禁同 SHA 轮询误判修复；T3 tag 发版验证进行中，完成后追加本节；与 [tasks.md](./tasks.md) 同步时间戳）
+> 最后更新：**2026-11-30**（新增第十八节：S9 重评估收口、R1 / R2 发布链路缺陷修复、T3 发版门禁实证完成（Release v2.3.17 已发布）；与 [tasks.md](./tasks.md) 同步时间戳）
 > 本文件归档已完成的任务（来源：用户初始 8 项综合审查任务 + 后续 v1.2.3–v1.2.6 演进 + 本轮剩余任务 + v2.0.0 Go 迁移清单 + v2.3.1 文档体系重新规划 + v2.3.2 任务核查 + v2.3.5 审查复核 + v2.3.8 文档标准化 + v2.3.10 冗余清理 + v2.3.12 剩余任务收口 + v2.3.16 代码审查修复 + 2026-11-29 CI 实证与测试加固 + v2.3.17 任务清单收口与发布门禁实证）。
 > 未完成事项只在 [tasks.md](./tasks.md) 维护。
 > 结构说明：最新批次（十八→十）按倒序置顶，随后为一～九历史批次；编号沿用归档批次，不按出现顺序排列。
 
-## 十八、任务清单收口与发布门禁加固（2026-11-30）
+## 十八、任务清单收口与发布门禁实证（2026-11-30）
 
 | ID | 任务 | 优先级 | 状态 | 结果 |
 |----|------|--------|------|------|
 | S9 | 源码文件头注释版本随改动渐进同步（禁止全仓刷写） | P3 | 已完成（转常态维护规则） | 重评估结论：条目登记的是持续性维护规则而非一次性改动任务，不存在可一次性交付的收尾动作；规则已固化于 [CONTRIBUTING.md §8.2](./CONTRIBUTING.md)（仅被改动文件的头注释随改动同步、禁止全仓刷写、旧版本并存属正常）并持续执行。本轮全仓核验合规：v2.3.16 批次改动的代码文件（`cli.go` / `main.go` / `main_test.go` / `dryrun_test.go` / `failures_test.go`）头注释为 v2.3.16，v2.3.17 批次（`json_output.go` / `version.go` / `release.yml`）为 v2.3.17，无「已改动未同步」残留。收口为常态维护规则并退出任务跟踪，后续由 §8.2 规则约束 |
 | R1 | `release` 门禁同 SHA 轮询误判修复 | P1 | 已完成 | `release.yml` 的「Verify all other workflows are green」存在时序竞态：第二段判定 `grep -q '^completed|'` 会命中任何已完成行（含成功行），当「一条已成功完成 + 一条仍在运行」并存时（tag push 同 SHA 同时触发 `ci` 与既有分支触发运行，恰为 T3 验证场景）被误判为失败并立即阻断发布。改为先筛「已结束且非 success」判定失败、仍有运行中则继续等待；五组状态组合（成功+运行中→等待 / 失败+运行中→阻断 / 全成功→放行 / 全运行中→等待 / 成功+失败→阻断）经 git bash 本地验证通过；`release.yml` 头注释同步 v2.3.17。T3 首跑（run `46342284816`）实战验证：该步骤在同 SHA 两条 `ci` 运行（分支触发 + tag 触发）并存时正确等待并放行 |
-| R2 | `release` job Release notes 提取失效 | P1 | 已完成 | T3 首跑（run `46342284816`）实证暴露：`awk -v pat="^## \\[$V\\]"` 中 `\[` 转义被 awk 吞为裸 `[`（`awk: warning: escape sequence '\[' treated as plain '['`），模式退化为字符类 `^## [2.3.17]`，永远匹配不上 `## [X.Y.Z]` 标题，误报「CHANGELOG.MD 中未找到 [2.3.17] 小节」；`workflow_dispatch` 按设计跳过 `release` job，该步骤在首次 tag 触发前从未执行，属潜伏缺陷。改用 `awk -v v=... 'index($0, "## [" v "]") == 1'` 精确匹配标题前缀（不做正则转义），git bash 本地新旧对照实测通过（新模式正确提取 `[2.3.17]` 小节、旧模式 0 行并复现同一警告）。重跑发版工作流的验证结果并入 T3 行 |
+| R2 | `release` job Release notes 提取失效 | P1 | 已完成 | T3 首跑（run `46342284816`）实证暴露：`awk -v pat="^## \\[$V\\]"` 中 `\[` 转义被 awk 吞为裸 `[`（`awk: warning: escape sequence '\[' treated as plain '['`），模式退化为字符类 `^## [2.3.17]`，永远匹配不上 `## [X.Y.Z]` 标题，误报「CHANGELOG.MD 中未找到 [2.3.17] 小节」；`workflow_dispatch` 按设计跳过 `release` job，该步骤在首次 tag 触发前从未执行，属潜伏缺陷。改用 `awk -v v=... 'index($0, "## [" v "]") == 1'` 精确匹配标题前缀（不做正则转义），git bash 本地新旧对照实测通过（新模式正确提取 `[2.3.17]` 小节、旧模式 0 行并复现同一警告）。重跑发版工作流（run `46344026252`）的 Release notes 步骤 success，验证通过 |
+| T3 | tag push 后 `release` job 的 `gh api` 轮询能否等到同 SHA 的 `ci.yml` 结论 | P1 | 已验证（2026-11-30） | 结论：**能等到**。tag `v2.3.17` 首跑 run [`46342284816`](https://github.com/sutchan/RepoManager/actions/runs/46342284816)：`Verify all other workflows are green` 步骤在同 SHA 并存两条 `ci` 运行（分支触发 `completed/success` + tag 触发 `in_progress`）时正确等待至全部 `completed|success` 后放行——恰为 R1 修复的实战场景，旧逻辑在此必现误判；该跑随后在 Release notes 步骤暴露 R2 潜伏缺陷（见 R2 行）。移位 tag 至修复提交 `cc328da` 重跑 run [`46344026252`](https://github.com/sutchan/RepoManager/actions/runs/46344026252)：`version` / 4×`build` / `package` / `release` 共 7 job **全绿**，`release` job 全部步骤（同 SHA `gh api` 轮询、tag == buildinfo == package.json 版本一致性、Release notes 提取、`gh release create --verify-tag`）success。Release [v2.3.17](https://github.com/sutchan/RepoManager/releases/tag/v2.3.17) 已发布（2026-11-30 03:05 UTC+8 后），资产 5 件：`RepoManager-v2.3.17-{windows,macos}-x64.zip` / `macos-arm64.zip` / `linux-x64.tar.gz` / `SHA256SUMS.txt`；版本一致性校验与 CHANGELOG `[2.3.17]` 小节提取均实测通过 |
 
-> 来源：2026-11-30 按指令复核任务清单并推进剩余任务时执行：S9 为重评估收口，R1 / R2 为 T3 验证过程中发现并修复的发布链路缺陷（R1 为前置竞态修复，R2 由 T3 首跑实测暴露）。T3 依赖真实 `vX.Y.Z` tag 触发，于本轮执行中，完成后追加本节。
+> 来源：2026-11-30 按指令复核任务清单并推进剩余任务时执行：S9 为重评估收口；R1 / R2 为 T3 验证过程中发现并修复的发布链路缺陷（R1 为前置竞态修复，R2 由 T3 首跑实测暴露）；T3 经真实 tag `v2.3.17` 两跑实证完成，Release v2.3.17 已发布。本批完成后 [tasks.md](./tasks.md) 无进行中 / 待办任务，亦无待验证项。
 
 ## 十七、CI 实证与测试加固归档（2026-11-29 11:17）
 

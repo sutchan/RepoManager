@@ -1,6 +1,6 @@
 # Repo Manager 任务清单 (docs/tasks.md)
 
-> 最后更新：**2026-11-30**（v2.3.17 任务清单收口：S9 重评估转常态维护规则归档、R1 `release` 门禁同 SHA 轮询误判修复，归档至 [tasks-done.md 第十八节](./tasks-done.md)；T3 重评估维持 P1 并进入执行（tag v2.3.17 触发验证））
+> 最后更新：**2026-11-30**（v2.3.17 任务清单收口完成：S9 转常态维护规则、R1 / R2 发布链路缺陷修复、T3 发版门禁实证通过（Release v2.3.17 已发布），全部归档至 [tasks-done.md 第十八节](./tasks-done.md)；当前无进行中 / 待办任务，无待验证项）
 > 登记记录：2026-11-25 依据 [ARCHITECTURE.md §7](./ARCHITECTURE.md) 快照登记 S1–S9；2026-11-26 依据同文 §7.4 补充评估登记 S10–S15，并新增「待验证技术细节」T1–T5。责任人默认为维护者（@sutchan）+ AI 协作会话，计划完成时间为明确日期；完成后归档至 [tasks-done.md](./tasks-done.md)。
 > 维护约定：已完成任务归档至 [tasks-done.md](./tasks-done.md)；本文件仅保留进行中 / 待办任务。
 > 全局版本唯一来源：`internal/buildinfo/version.go` 的 `Version`（当前 **2.3.17**）。
@@ -21,28 +21,27 @@
 > 本轮记录（v2.3.17 / 2026-11-30）：全仓审查回归——Go 侧 `-json` 编码错误显式落 stderr、`messages` 缺省规范化为空数组（消除 `_ =` 吞错误）；文档漂移收口：README 参数表补齐 `-scan-depth` / `-json` / `-version` 并修正「无 `-version` 标志」过时表述，测试计数同步为实算 24 文件 / 76 函数（nogui 73 + ci GUI 3）；无超 200 行源码文件，参考界面与落地页语义化 ID 复核齐备。门禁：gofmt / vet(nogui) / go test(nogui 8 包) / lint / tsc / next build / check:docs / check:root-clean / check:asset-refs / check:i18n 全部通过。任务状态不变，S9 与 T1–T3 维持原优先级。
 > 本轮记录（v2.3.17 任务清单收口 / 2026-11-30）：按指令复核任务清单——无「已完成未归档」残留，S9 经重评估收口为常态维护规则（归档 [tasks-done.md 第十八节](./tasks-done.md)）；推进 T3 前置检查发现 `release` 门禁同 SHA 轮询误判竞态（R1，P1）并修复（五组状态组合本地验证）；CI 实证 W1 修复后 main 全绿（run `46338113512`）。T3 进入执行：经用户指令授权以 tag `v2.3.17` 触发发版验证。
 > 本轮记录（T3 首跑实证 / 2026-11-30）：tag `v2.3.17` 触发 run `46342284816`——**T3 核心问题已实证**：`release` job 的 `gh api` 同 SHA 轮询成功等到 `ci.yml` 结论并放行（R1 修复实战验证）；发版在 Release notes 步骤暴露 R2 潜伏缺陷（`awk -v` 转义吞并导致标题匹配失效，`workflow_dispatch` 跳过 `release` job 故首次执行才暴露），已修复并本地新旧对照验证，归档见 [tasks-done.md 第十八节](./tasks-done.md) R2 行。待移位 tag 重跑收口 T3。
+> 本轮记录（T3 收口 / 2026-11-30）：移位 tag `v2.3.17` 至 R2 修复提交 `cc328da`（重跑前 CI 全绿 run `46343682529`）重跑发版 run `46344026252`——7 job 全绿，`release` job 同 SHA 轮询 / 版本一致性 / Release notes / Release 创建全部 success，Release [v2.3.17](https://github.com/sutchan/RepoManager/releases/tag/v2.3.17) 发布（4 平台归档 + `SHA256SUMS.txt`）。T3 验证通过归档第十八节；至此 S9 / T3 / R1 / R2 全部收口，**当前无进行中 / 待办任务，无待验证项**。
 
 ---
 
 ## 进行中 / 待办
 
-（2026-11-30 复核：当前无进行中 / 待办任务。S9 经重评估收口为常态维护规则并归档至 [tasks-done.md 第十八节](./tasks-done.md)；见下表的 T3 为待验证项，不属代码 / 文档待办。）
+（2026-11-30 复核：当前无进行中 / 待办任务。S9 经重评估收口为常态维护规则归档；T3 待验证项已验证通过并归档；R1 / R2 发布链路缺陷已修复归档。全部见 [tasks-done.md 第十八节](./tasks-done.md)。）
 
 > 已知限制（`windows/arm64` 无交叉工具链、`linux/arm64` 缺 arm64 架构开发库）登记于 [MAINTAINERS.md §6](./MAINTAINERS.md)，不属待办。本机无 gcc，`go test -race` 已纳入 `ci.yml`（ubuntu runner）验证，不属待办。
 
 ### 待验证技术细节
 
-| ID | 待验证项 | 优先级 | 验证方法 | 责任人 | 计划完成 | 状态 |
-|----|----------|:------:|----------|--------|----------|------|
-| T3 | tag push 后 `release` job 的 `gh api` 轮询能否等到同 SHA 的 `ci.yml` 结论 | **P1**（2026-11-30 重评估维持 P1：唯一剩余发布门禁验证项；本轮经用户指令授权执行） | 打 `vX.Y.Z` tag（须与 `internal/buildinfo/version.go` 一致）触发 `release` 工作流，观察 `release` job 的同 SHA `gh api` 轮询与 `ci.yml` 结论；前置已满足：W1 修复经 CI run `46341896761`（SHA `7ac9dbb`）全绿证实，R1 门禁误判竞态已修复 | 发布者 @sutchan | 2026-12-20 | 执行中（2026-11-30）：首跑 run `46342284816` **核心问题已实证**——`gh api` 同 SHA 轮询步骤成功等到 `ci.yml` 结论放行（该 SHA 并存分支触发 + tag 触发两条 `ci` 运行，R1 修复经实战验证）；发版在 Release notes 步骤暴露 R2 潜伏缺陷（已修复，见 [tasks-done.md 第十八节](./tasks-done.md)），待移位 tag 重跑收口 |
+（2026-11-30：当前无待验证项。T3（tag push 后 `release` job 的 `gh api` 轮询等待同 SHA `ci.yml` 结论）已经 tag `v2.3.17` 两跑实证通过并归档至 [tasks-done.md 第十八节](./tasks-done.md)，Release v2.3.17 同日发布。）
 
-> 待验证项与待办的区别：待办是明确的代码 / 文档改动任务；待验证项是对既有 CI 与运行环境事实的确认。T1 / T2 已于 2026-11-29 借 release 手动触发实证完成并归档至 [tasks-done.md 第十七节](./tasks-done.md)；T4 / T5 归档于第十五节；W1（Windows runner 测试短路径修复）同归档于第十七节。验证失败即转化为新的 `S` 编号任务并按优先级排期。
+> 待验证项与待办的区别：待办是明确的代码 / 文档改动任务；待验证项是对既有 CI 与运行环境事实的确认。T1 / T2 / W1 归档于 [tasks-done.md 第十七节](./tasks-done.md)；T4 / T5 归档于第十五节；T3 与本轮 R1 / R2 归档于第十八节。验证失败即转化为新的 `S` 编号任务并按优先级排期。
 
 ## 已完成归档索引
 
 | 批次 | ID | 归档位置 | 迁移时间 |
 |------|----|----------|----------|
-| v2.3.17 | S9 / R1（T3 验证完成后追加） | [tasks-done.md 第十八节](./tasks-done.md) | 2026-11-30 |
+| v2.3.17 | S9 / R1 / R2 / T3 | [tasks-done.md 第十八节](./tasks-done.md) | 2026-11-30 |
 | 2026-11-29 | T1 / T2 / W1 | [tasks-done.md 第十七节](./tasks-done.md) | 2026-11-29 11:17 |
 | v2.3.12 | S4 / S5 / S17、T4 / T5（S7 状态修正） | [tasks-done.md 第十五节](./tasks-done.md) | 2026-11-26 23:14 |
 | v2.3.11 | S1 / S2 / S3 / S6 / S7 / S8 / S10 / S11 / S12 / S13 / S14 / S15 / S16 / S18 | [tasks-done.md 第十四节](./tasks-done.md) | 2026-11-26 17:12 |
