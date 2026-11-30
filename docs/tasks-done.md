@@ -1,9 +1,17 @@
 # Repo Manager 已完成任务 (docs/tasks-done.md)
 
-> 最后更新：**2026-11-30**（新增第十九节：N1 Release 归档嵌套 `RepoManager/` 目录完成（Release v2.3.18 已发布）；与 [tasks.md](./tasks.md) 同步时间戳）
-> 本文件归档已完成的任务（来源：用户初始 8 项综合审查任务 + 后续 v1.2.3–v1.2.6 演进 + 本轮剩余任务 + v2.0.0 Go 迁移清单 + v2.3.1 文档体系重新规划 + v2.3.2 任务核查 + v2.3.5 审查复核 + v2.3.8 文档标准化 + v2.3.10 冗余清理 + v2.3.12 剩余任务收口 + v2.3.16 代码审查修复 + 2026-11-29 CI 实证与测试加固 + v2.3.17 任务清单收口与发布门禁实证 + v2.3.18 Release 归档嵌套目录）。
+> 最后更新：**2026-11-30**（新增第二十节：N2 GUI 启动递归刷屏修复完成（Release v2.3.19 已发布）；与 [tasks.md](./tasks.md) 同步时间戳）
+> 本文件归档已完成的任务（来源：用户初始 8 项综合审查任务 + 后续 v1.2.3–v1.2.6 演进 + 本轮剩余任务 + v2.0.0 Go 迁移清单 + v2.3.1 文档体系重新规划 + v2.3.2 任务核查 + v2.3.5 审查复核 + v2.3.8 文档标准化 + v2.3.10 冗余清理 + v2.3.12 剩余任务收口 + v2.3.16 代码审查修复 + 2026-11-29 CI 实证与测试加固 + v2.3.17 任务清单收口与发布门禁实证 + v2.3.18 Release 归档嵌套目录 + v2.3.19 GUI 启动递归修复）。
 > 未完成事项只在 [tasks.md](./tasks.md) 维护。
-> 结构说明：最新批次（十九→十）按倒序置顶，随后为一～九历史批次；编号沿用归档批次，不按出现顺序排列。
+> 结构说明：最新批次（二十→十）按倒序置顶，随后为一～九历史批次；编号沿用归档批次，不按出现顺序排列。
+
+## 二十、GUI 启动递归刷屏修复归档（2026-11-30）
+
+| ID | 任务 | 优先级 | 状态 | 结果 |
+|----|------|--------|------|------|
+| N2 | 修复 Release 构建 Windows GUI 启动即异常（Translation failure 刷屏、窗口不出现） | P1 | 已完成 | 用户反馈（2026-11-30，附截图）：运行 Release 的 `repo-manager-windows-amd64.exe` 后 GUI 不出现，控制台被三行组（`Fyne error: Translation failure` / `message ('Select one') not found in language "zh-Hans"` / `lang.go:99`）刷屏。根因双层：**主因** `internal/ui/ui.go` `newLangSelect` 构造期 `widget.NewSelect` 带回调 + 循环 `SetSelected`，Fyne v2.8.2 `SetSelected`→`updateSelected` 无条件触发 `OnChanged`→`config.Save`+`render()`→重建界面→无限递归（每层各构造一个 Select、各打一条翻译失败日志，`w.ShowAndRun()` 永远走不到）；**次因** Fyne 内置 15 个 base 语种语言包全缺 `(Select one)`/`(Parent)` 译键，go-i18n 对非 en 语言缺键必返 `MessageNotFoundErr`（仅 en 静默兜底），每次构造 Select 打一条 LogError。修复：① 递归断路——`NewSelect(labels, nil)` 构造期不挂回调、先 `SetSelected` 再挂 `OnChanged`，并以 `active` 守卫兑现「选中未变化的语言不触发回调」原设计语义；② 补译——新增 `internal/ui/fyne_lang.go`（`//go:build !nogui`），向 15 个 base 语种幂等补注册两键（zh-Hans 给中文译文，其余沿用英文原文不改可见文案；**刻意不注册 zh-Hant**——半截语言包会让 zh-TW 改匹配 zh-Hant 反致其余键全缺键），注册先于任何 Select 构造执行（`Run()` 与 `newLangSelect` 双入口 + `sync.Once`）。回归测试新增 5 断言 2 函数（构造期不回调 / 构造后变更回调 `i18n.En` / 同语言重复选中不回调 / 15 语种补译数据校验 / zh-Hans 查键返回「(请选择)」且无 Translation failure 日志，locale 用 LC_ALL 环境变量强制后重建 localizer 验证）；测试计数同步 [OPENSPEC.md §9.3](./OPENSPEC.md) / [PRODUCTION-READINESS.md §2.1](./PRODUCTION-READINESS.md) 为 25 文件 / 78 函数（nogui 73 + ci 5）。门禁：gofmt / vet(nogui) / test(nogui 8 包) / test(ci ui 7 测试) / build(nogui+ci) / check:docs / check:root-clean / check:asset-refs / check:i18n 全过；Windows 侧 `go test -tags ci ./internal/ui` 复验 ok。bump v2.3.18→v2.3.19 全套展示位（含 CHANGELOG `[2.3.19]` 小节、`npm run landing:version` 重生成 version.js）。发版验证（tag `v2.3.19` @ `6d72455` → release run `46373563372` 全绿，同 SHA 两条 ci run `46373563445` / `46373531326` 全绿）：Release [v2.3.19](https://github.com/sutchan/RepoManager/releases/tag/v2.3.19) 已发布（4 平台归档 + `SHA256SUMS.txt`），抽样下载 `windows-x64.zip` 实测内部为 `RepoManager/` 目录含 4 文件、本地 SHA256 与 `SHA256SUMS.txt` 一致 |
+
+> 来源：2026-11-30 用户直接指令（三合一：任务清单迁移收口、Releases 嵌套目录、Windows GUI 启动异常截图）。前两件已在 N1（v2.3.18）完结，本批为 GUI 启动缺陷修复；代码修复、回归测试、版本 bump、发版与资产抽样验证一次完成。本批完成后 [tasks.md](./tasks.md) 无进行中 / 待办任务，亦无待验证项。
 
 ## 十九、Release 归档嵌套目录归档（2026-11-30）
 
