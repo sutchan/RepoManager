@@ -1,9 +1,17 @@
 # Repo Manager 已完成任务 (docs/tasks-done.md)
 
-> 最后更新：**2026-11-30**（新增第二十节：N2 GUI 启动递归刷屏修复完成（Release v2.3.19 已发布）；与 [tasks.md](./tasks.md) 同步时间戳）
-> 本文件归档已完成的任务（来源：用户初始 8 项综合审查任务 + 后续 v1.2.3–v1.2.6 演进 + 本轮剩余任务 + v2.0.0 Go 迁移清单 + v2.3.1 文档体系重新规划 + v2.3.2 任务核查 + v2.3.5 审查复核 + v2.3.8 文档标准化 + v2.3.10 冗余清理 + v2.3.12 剩余任务收口 + v2.3.16 代码审查修复 + 2026-11-29 CI 实证与测试加固 + v2.3.17 任务清单收口与发布门禁实证 + v2.3.18 Release 归档嵌套目录 + v2.3.19 GUI 启动递归修复）。
+> 最后更新：**2026-11-30**（新增第二十一节：N3 Windows 双窗口修复完成（Release v2.3.20 已发布）；与 [tasks.md](./tasks.md) 同步时间戳）
+> 本文件归档已完成的任务（来源：用户初始 8 项综合审查任务 + 后续 v1.2.3–v1.2.6 演进 + 本轮剩余任务 + v2.0.0 Go 迁移清单 + v2.3.1 文档体系重新规划 + v2.3.2 任务核查 + v2.3.5 审查复核 + v2.3.8 文档标准化 + v2.3.10 冗余清理 + v2.3.12 剩余任务收口 + v2.3.16 代码审查修复 + 2026-11-29 CI 实证与测试加固 + v2.3.17 任务清单收口与发布门禁实证 + v2.3.18 Release 归档嵌套目录 + v2.3.19 GUI 启动递归修复 + v2.3.20 Windows 双窗口修复）。
 > 未完成事项只在 [tasks.md](./tasks.md) 维护。
 > 结构说明：最新批次（二十→十）按倒序置顶，随后为一～九历史批次；编号沿用归档批次，不按出现顺序排列。
+
+## 二十一、Windows 启动双窗口修复归档（2026-11-30）
+
+| ID | 任务 | 优先级 | 状态 | 结果 |
+|----|------|--------|------|------|
+| N3 | Windows 启动去除额外控制台窗口，只保留单个 Fyne 程序窗口 | P1 | 已完成 | 用户反馈（2026-11-30，附截图）：启动应用出现两个窗口——左侧 Fyne GUI「Repo Manager」窗口正常，右侧为标题栏显示 exe 路径的黑色空白窗口。根因实证：发布包 `repo-manager-windows-amd64.exe` 按 Windows 控制台子系统链接（PE Subsystem=3 / Windows Console），未传 `-H windowsgui`；双击启动时系统为 console 子系统程序自动分配控制台窗口，与 Fyne 程序窗口并存。源码排查确认 `internal/ui/ui.go` 仅单次 `app.NewWindow`，无第二个 Fyne 窗口创建路径；第二个窗口即系统控制台。修复：三处构建入口对 Windows 目标追加 `-H windowsgui` 链接标志——`.github/workflows/release.yml` build job（按 `GOOS=windows` 条件拼接 LDFLAGS）、`scripts/build.ps1`、`scripts/build.sh`；PE 改为 Subsystem=2（Windows GUI），macOS / Linux 目标链接参数不变。本机实证：旧包 Subsystem=3，加标志新构建 Subsystem=2。文档同步：`ARCHITECTURE.md` 构建注入行、`INSTALL.md` 构建说明、`CONTRIBUTING.md` §8.2 补充 Windows GUI 子系统约定；bump v2.3.19→v2.3.20 全套展示位（含 CHANGELOG `[2.3.20]` 小节、`npm run landing:version` 重生成 version.js）。门禁：gofmt（转 LF 副本复验干净；本机检出为 CRLF 检出物行尾差异，非格式漂移）/ vet(nogui) / test(nogui 8 包) / test(ci ui) / build(nogui+ci) / check:docs / check:root-clean / check:asset-refs / check:i18n 全过。发版验证（tag `v2.3.20` @ `548fc9f` → release run `46379711649` 全绿，同 SHA ci run `46379301648` / `46379711747` 全绿）：Release [v2.3.20](https://github.com/sutchan/RepoManager/releases/tag/v2.3.20) 已发布（4 平台归档 + `SHA256SUMS.txt`）；抽样 `windows-x64.zip` 实测内部 `RepoManager/` 目录含 4 文件、SHA256 `c84025f953f98d9b9cbb8f9f627abfa3fe1bd63ac21427fc0e20d26d36de82f9` 与清单一致，包内 exe Subsystem=2；本机冒烟：进程存活、主窗口标题「Repo Manager」、conhost 子进程 0、可见顶层窗口仅 1 个 |
+
+> 来源：2026-11-30 用户直接指令（启动应用出现两个窗口，要求实现只用一个 exe 程序窗口，附截图）。根因实证、三处构建修复、文档同步、版本 bump、发版与资产抽样 + 本机单窗口冒烟一次完成。本批完成后 [tasks.md](./tasks.md) 无进行中 / 待办任务，亦无待验证项。
 
 ## 二十、GUI 启动递归刷屏修复归档（2026-11-30）
 
