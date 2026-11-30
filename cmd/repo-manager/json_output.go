@@ -1,4 +1,4 @@
-// cmd/repo-manager/json_output.go v2.3.11
+// cmd/repo-manager/json_output.go v2.3.17
 
 package main
 
@@ -35,12 +35,20 @@ type jsonResult struct {
 }
 
 // emitJSONResult 向 stdout 输出缩进 JSON，不改写退出码（由调用方处理）。
+// 编码失败属极端情况（如 stdout 管道破裂）：诊断写 stderr，不静默吞掉错误；
+// messages 缺省时规范化为空数组，保证 stdout 契约字段类型稳定。
 func emitJSONResult(fn int, root string, msgs []string, err error) {
-	r := jsonResult{Function: fn, Root: root, OK: err == nil, Messages: msgs}
+	messages := msgs
+	if messages == nil {
+		messages = []string{}
+	}
+	r := jsonResult{Function: fn, Root: root, OK: err == nil, Messages: messages}
 	if err != nil {
 		r.Error = err.Error()
 	}
 	enc := json.NewEncoder(os.Stdout)
 	enc.SetIndent("", "  ")
-	_ = enc.Encode(r)
+	if encodeErr := enc.Encode(r); encodeErr != nil {
+		fmt.Fprintf(os.Stderr, "encode json result failed: %v\n", encodeErr)
+	}
 }

@@ -4,7 +4,7 @@
 
 [![Platform](https://img.shields.io/badge/Platform-Win%20%7C%20macOS%20%7C%20Linux-blue?style=flat)](https://github.com/sutchan/RepoManager)
 [![Go](https://img.shields.io/badge/Go-1.25%2B-00ADD8?style=flat&logo=go&logoColor=white)](https://go.dev)
-[![Version](https://img.shields.io/badge/Version-2.3.16-green?style=flat)](https://github.com/sutchan/RepoManager)
+[![Version](https://img.shields.io/badge/Version-2.3.17-green?style=flat)](https://github.com/sutchan/RepoManager)
 [![License](https://img.shields.io/badge/License-MIT-orange?style=flat)](https://github.com/sutchan/RepoManager)
 [![i18n](https://img.shields.io/badge/i18n-简中%2F繁中%2FEnglish-9C27B0?style=flat)](https://github.com/sutchan/RepoManager)
 
@@ -163,12 +163,15 @@ repo-manager [选项] [功能号] [目录路径]
 |------|------|
 | `-lang zh\|zh-Hant\|en` | 设置语言并写入 `config.ini` |
 | `-dry-run` | 预演：只输出将执行的操作，不修改文件与环境变量 |
-| `-recursive` | 递归扫描深层项目（深度 3 层） |
+| `-recursive` | 递归扫描深层项目（默认深度 3 层） |
+| `-scan-depth N` | 递归深度 1–8，`0` 回落配置值或默认 3 |
+| `-json` | 仅 CLI 模式：stdout 输出单个结构化 JSON 对象，确认提示与错误走 stderr |
+| `-version` | 输出版本与构建信息后退出 0 |
 | `-h` / `-help` / `--help` | 帮助信息（固定英文，含版本与 build） |
 | `1`–`7` | 直接运行对应功能，进入命令行模式 |
 | 目录路径 | 指定仓库根目录，**仅在给出功能号时生效** |
 
-无 `-root` / `-version` 标志，也没有交互式文本菜单；超出 `1`–`7` 的数字会被当作路径。
+未注册 `-root` 标志，也没有交互式文本菜单；超出 `1`–`7` 的数字会报错退出，非数字按路径解析（GUI 模式下忽略并提示）。
 
 ### 常用示例
 
@@ -230,6 +233,6 @@ A：可执行文件同目录的 `repo-manager.log`，追加写入并带时间戳
 
 <div align="center">
 
-Repo Manager v2.3.16 · MIT License · [MIT 许可证](./LICENSE) · [文档中心](./docs/README.md)
+Repo Manager v2.3.17 · MIT License · [MIT 许可证](./LICENSE) · [文档中心](./docs/README.md)
 
 </div>

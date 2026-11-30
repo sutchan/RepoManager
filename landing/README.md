@@ -1,4 +1,4 @@
-# Repo Manager 落地页目录 (landing/) v2.3.16
+# Repo Manager 落地页目录 (landing/) v2.3.17
 
 > **定位**：产品 Web 展示页（`index.html` + `assets/`）的唯一落点；面向想快速了解并下载 Repo Manager 的开发者。
 > 本文件记录目标受众、页面结构、视觉与交互要求、内容维护方式；功能事实见 [`docs/OPENSPEC.md`](../docs/OPENSPEC.md)，技术栈见 [`docs/CONTRIBUTING.md` §2.1](../docs/CONTRIBUTING.md)，版本历史见 [`CHANGELOG.MD`](../CHANGELOG.MD)。部署 / 上线方式仍未确定，属规划项。
@@ -78,7 +78,7 @@
 npm run check:root-clean   # 根目录无散落条目
 npm run check:docs         # Markdown 相对链接存在且大小写正确
 npm run check:asset-refs   # landing/assets 资源引用检查（告警模式）
-npm run check:i18n         # 参考界面三语键一致性（落地页三语须人工核对 dict.js）
+npm run check:i18n         # 参考界面与落地页三语键集合一致性
 npm run lint               # ESLint
 npm run type-check         # tsc --noEmit
 ```

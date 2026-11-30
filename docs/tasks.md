@@ -1,9 +1,9 @@
 # Repo Manager 任务清单 (docs/tasks.md)
 
-> 最后更新：**2026-11-29 11:17**（任务复核：T1 / T2 经 release 手动触发实证完成、W1 Windows runner 测试路径规范化修复，均归档至 [tasks-done.md 第十七节](./tasks-done.md)；T3 上调为 P1 并换用可授权路径验证；S9 维持进行中）
+> 最后更新：**2026-11-30**（v2.3.17 全仓审查回归：`-json` 编码错误显式处理、文档漂移与测试计数收口；T1 / T2 已归档至 [tasks-done.md 第十七节](./tasks-done.md)；T3 维持 P1；S9 维持进行中）
 > 登记记录：2026-11-25 依据 [ARCHITECTURE.md §7](./ARCHITECTURE.md) 快照登记 S1–S9；2026-11-26 依据同文 §7.4 补充评估登记 S10–S15，并新增「待验证技术细节」T1–T5。责任人默认为维护者（@sutchan）+ AI 协作会话，计划完成时间为明确日期；完成后归档至 [tasks-done.md](./tasks-done.md)。
 > 维护约定：已完成任务归档至 [tasks-done.md](./tasks-done.md)；本文件仅保留进行中 / 待办任务。
-> 全局版本唯一来源：`internal/buildinfo/version.go` 的 `Version`（当前 **2.3.16**）。
+> 全局版本唯一来源：`internal/buildinfo/version.go` 的 `Version`（当前 **2.3.17**）。
 > 本轮处理：2026-11-24 11:00 依据 `reports/code-review-2026-11-23.md` 的 12 项发现登记 A1–A10，逐项复核并完成其中 10 项；P2-1（繁中日志误报）与 P3-4（testify 分类无需改动）直接归档至 [tasks-done.md 第十节](./tasks-done.md)。
 > 收口记录：2026-11-24 11:20 全部 12 项审查发现处理完毕（10 项修复 + 2 项核验归档），A1–A10 归档至 [tasks-done.md 第十一节](./tasks-done.md)；该时点无未完成事项（**当前待办以下表为准**）。全量门禁（root-clean / gofmt / vet / test / build nogui / build ci / check:docs）实跑通过，`-race` 因本机无 gcc 纳入 CI 验证。
 > 核查记录：2026-11-24 11:33 按指令复核任务进度——无已完成任务需归档、无未完成任务需调整优先级 / 状态、无剩余任务可推进；本次仅同步时间戳并修正 `tasks-done.md` 头部时间戳漂移，任务状态维持不变。
@@ -18,6 +18,7 @@
 > 本轮记录（v2.3.15 / 2026-11-28）：全量文档一致性收口——统一 5 键配置与示例、CLI 退出码 0/1/2 与 `-json` stdout 单对象契约、13 步门禁与 10 类版本展示位口径、覆盖率 51.0% 基线、符号链接/预演/日志 0600 与轮转说明；清理 `tasks-done.md` 重复归档节与 OPENSPEC 中未登记的进度显示待办。任务状态不变，S9 与 T1–T3 维持原优先级。
 > 本轮记录（v2.3.16 / 2026-11-28）：全仓代码审查修复——Go 侧功能 5 不再校验 `REPO_ROOT`、`-json` 失败路径补单对象输出、`-dry-run -lang` 不回写配置；Web 侧非激活 tabpanel 用 `hidden` 保留 DOM、优化建议三语化、落地页 title / meta 随语言切换；`check:i18n` 扩围到 landing 字典，`check:asset-refs` 改用脚本路径定位。修复归档至 [tasks-done.md 第十六节](./tasks-done.md)；无新增待办，S9 与 T1–T3 维持原优先级。
 > 本轮记录（2026-11-29 11:17）：按指令复核任务清单——无遗留「已完成未归档」条目；以 GitHub Actions 实证推进剩余项：T1 / T2 借 release 手动触发（run `46161091091`）确认 Windows gcc 与 macOS SDK 可用，W1 修复 Windows runner 测试短路径假阴性（详见 [tasks-done.md 第十七节](./tasks-done.md)）；T3 因需真实 tag 触发发版仍受阻，优先级 P2→P1（唯一发布门禁验证项），S9 维持 P3 进行中。
+> 本轮记录（v2.3.17 / 2026-11-30）：全仓审查回归——Go 侧 `-json` 编码错误显式落 stderr、`messages` 缺省规范化为空数组（消除 `_ =` 吞错误）；文档漂移收口：README 参数表补齐 `-scan-depth` / `-json` / `-version` 并修正「无 `-version` 标志」过时表述，测试计数同步为实算 24 文件 / 76 函数（nogui 73 + ci GUI 3）；无超 200 行源码文件，参考界面与落地页语义化 ID 复核齐备。门禁：gofmt / vet(nogui) / go test(nogui 8 包) / lint / tsc / next build / check:docs / check:root-clean / check:asset-refs / check:i18n 全部通过。任务状态不变，S9 与 T1–T3 维持原优先级。
 
 ---
 
@@ -25,7 +26,7 @@
 
 | ID | 任务 | 优先级 | 责任人 | 计划完成 | 状态 | 来源与备注 |
 |----|------|:------:|--------|----------|------|------------|
-| S9 | 源码文件头注释版本随改动渐进同步（禁止全仓刷写） | P3 | 维护者 + AI 协作会话 | 2026-12-31 | 进行中（持续任务） | 本轮已改动的代码文件头注释同步至 v2.3.16；按 [CONTRIBUTING.md §8.2](./CONTRIBUTING.md) 禁止全仓刷写，剩余未改动文件随后续改动渐进同步 |
+| S9 | 源码文件头注释版本随改动渐进同步（禁止全仓刷写） | P3 | 维护者 + AI 协作会话 | 2026-12-31 | 进行中（持续任务） | 本轮已改动的代码文件头注释同步至 v2.3.17；按 [CONTRIBUTING.md §8.2](./CONTRIBUTING.md) 禁止全仓刷写，剩余未改动文件随后续改动渐进同步 |
 
 > 已知限制（`windows/arm64` 无交叉工具链、`linux/arm64` 缺 arm64 架构开发库）登记于 [MAINTAINERS.md §6](./MAINTAINERS.md)，不属待办。本机无 gcc，`go test -race` 已纳入 `ci.yml`（ubuntu runner）验证，不属待办。
 

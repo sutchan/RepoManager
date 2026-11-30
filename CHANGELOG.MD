@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [2.3.17] - 2026-11-30
+
+### Fixed
+- **`-json` 编码健壮性** - JSON 结果编码失败时诊断写入 stderr，不再以 `_ =` 静默吞掉编码错误（对齐 CONTRIBUTING §4.6）；`messages` 缺省规范化为空数组，保证 stdout 单对象契约字段类型稳定
+- **README CLI 参数对齐** - 参数表补齐 `-scan-depth` / `-json` / `-version` 三行，修正「无 `-version` 标志」的过时表述，非数字参数解析说明对齐 OPENSPEC §4.3
+
+### Docs
+- **测试计数收口** - `OPENSPEC.md` §9.3 与 `PRODUCTION-READINESS.md` §2.1 实算更新为 24 个 `*_test.go` / 76 个 `Test*` 函数（`-tags nogui` 73 个；`-tags ci` 另含 3 个 GUI 组件测试）
+- **落地页门禁口径** - `landing/README.md` §5.2 标注 `check:i18n` 已覆盖落地页三语字典键集合
+
+### Changed
+- **版本** - bump `2.3.16 → 2.3.17`，按 CONTRIBUTING §8.2 同步全部版本展示位（权威源 `version.go`、`package.json` / `package-lock.json`、徽章与页脚、tokens、11 份文档标题、SECURITY、落地页生成脚本）
+
 ## [2.3.16] - 2026-11-28
 
 ### Fixed
