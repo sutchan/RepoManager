@@ -1,4 +1,4 @@
-# Repo Manager 安装部署指南 v2.3.19
+# Repo Manager 安装部署指南 v2.3.20
 
 > 适用对象：从零把 Repo Manager 跑起来的使用者与 CI 维护者。产品行为契约见 [OPENSPEC.md](./OPENSPEC.md)；接口参数见 [CLI-REFERENCE.md](./CLI-REFERENCE.md)；操作步骤见 [USER-GUIDE.md](./USER-GUIDE.md)。
 
@@ -83,7 +83,7 @@ go build -tags nogui -o bin/repo-manager-cli ./cmd/repo-manager  # 无 C 工具�
 ./scripts/build.sh    # macOS / Linux
 ```
 
-build 编号（10 位 `yymmddhhmm`）与版本号由脚本经 `-ldflags -X repo-manager/internal/buildinfo.BuildID=...` 注入，同一批次共用同一编号（[CONTRIBUTING.md §8.2](./CONTRIBUTING.md)）。
+build 编号（10 位 `yymmddhhmm`）与版本号由脚本经 `-ldflags -X repo-manager/internal/buildinfo.BuildID=...` 注入，同一批次共用同一编号（[CONTRIBUTING.md §8.2](./CONTRIBUTING.md)）。Windows 目标链接追加 `-H windowsgui`（PE GUI 子系统），双击 exe 只显示程序窗口，不额外弹出控制台窗口。
 
 ### 2.3 方式三：CI 构建（Actions）
 

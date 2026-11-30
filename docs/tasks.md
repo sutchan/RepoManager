@@ -1,9 +1,9 @@
 # Repo Manager 任务清单 (docs/tasks.md)
 
-> 最后更新：**2026-11-30**（N2 GUI 启动递归刷屏修复完成：`internal/ui` 语言下拉框构造递归断路 + Fyne 缺键补译（`fyne_lang.go`），Release [v2.3.19](https://github.com/sutchan/RepoManager/releases/tag/v2.3.19) 已发布并抽样验证，归档至 [tasks-done.md 第二十节](./tasks-done.md)；当前无进行中 / 待办任务，无待验证项）
+> 最后更新：**2026-11-30**（N3 Windows 双窗口修复进行中：发布包 exe 为控制台子系统，启动额外弹黑色控制台窗口；三处构建入口加 `-H windowsgui` 改为 GUI 子系统，bump v2.3.20，门禁已过，待 tag 发版与资产抽样验证后归档第二十一节）
 > 登记记录：2026-11-25 依据 [ARCHITECTURE.md §7](./ARCHITECTURE.md) 快照登记 S1–S9；2026-11-26 依据同文 §7.4 补充评估登记 S10–S15，并新增「待验证技术细节」T1–T5。责任人默认为维护者（@sutchan）+ AI 协作会话，计划完成时间为明确日期；完成后归档至 [tasks-done.md](./tasks-done.md)。
 > 维护约定：已完成任务归档至 [tasks-done.md](./tasks-done.md)；本文件仅保留进行中 / 待办任务。
-> 全局版本唯一来源：`internal/buildinfo/version.go` 的 `Version`（当前 **2.3.19**）。
+> 全局版本唯一来源：`internal/buildinfo/version.go` 的 `Version`（当前 **2.3.20**）。
 > 本轮处理：2026-11-24 11:00 依据 `reports/code-review-2026-11-23.md` 的 12 项发现登记 A1–A10，逐项复核并完成其中 10 项；P2-1（繁中日志误报）与 P3-4（testify 分类无需改动）直接归档至 [tasks-done.md 第十节](./tasks-done.md)。
 > 收口记录：2026-11-24 11:20 全部 12 项审查发现处理完毕（10 项修复 + 2 项核验归档），A1–A10 归档至 [tasks-done.md 第十一节](./tasks-done.md)；该时点无未完成事项（**当前待办以下表为准**）。全量门禁（root-clean / gofmt / vet / test / build nogui / build ci / check:docs）实跑通过，`-race` 因本机无 gcc 纳入 CI 验证。
 > 核查记录：2026-11-24 11:33 按指令复核任务进度——无已完成任务需归档、无未完成任务需调整优先级 / 状态、无剩余任务可推进；本次仅同步时间戳并修正 `tasks-done.md` 头部时间戳漂移，任务状态维持不变。
@@ -25,13 +25,15 @@
 
 > 本轮记录（v2.3.18 / 2026-11-30）：登记并完成 N1——用户要求 Releases 压缩包内嵌套一层 `RepoManager` 目录。`scripts/package-release.sh` 改造：staging 以 `RepoManager/` 顶层目录收纳二进制与附带文件后整体打包，归档名与 `SHA256SUMS.txt` 契约不变；同步 [INSTALL.md §2.1](./INSTALL.md) / [MAINTAINERS.md §3](./MAINTAINERS.md) / [CONTRIBUTING.md](./CONTRIBUTING.md) / [PRODUCTION-READINESS.md §6.2](./PRODUCTION-READINESS.md) 归档结构表述并 bump v2.3.18。发版验证通过（Release v2.3.18 资产实测含 `RepoManager/` 目录、SHA256 比对一致），归档至 [tasks-done.md 第十九节](./tasks-done.md)。
 
+> 本轮记录（v2.3.20 / 2026-11-30）：登记并推进 N3——用户反馈启动应用出现两个窗口（附截图：左侧 Fyne GUI「Repo Manager」窗口，右侧标题为 exe 路径的黑色控制台窗口）。根因实证：v2.3.19 发布包 PE Subsystem=3（Windows Console），构建未带 `-H windowsgui`，双击启动时 Windows 自动分配控制台窗口；代码侧仅创建一个 Fyne 窗口（`internal/ui/ui.go` 单次 `NewWindow`），无第二窗口来源。修复：`.github/workflows/release.yml` build job、`scripts/build.ps1`、`scripts/build.sh` 三处对 Windows 目标追加 `-H windowsgui` 链接标志，PE 改为 Subsystem=2（Windows GUI），macOS / Linux 目标链接参数不变；本机复验旧包 Subsystem=3、新构建 Subsystem=2。门禁：gofmt（LF 副本）/ vet(nogui) / test(nogui 8 包) / test(ci ui) / build(nogui+ci) / check:docs / check:root-clean / check:asset-refs / check:i18n 全过。待 CI 编译验证 + tag 发版 + 资产抽样后归档 [tasks-done.md 第二十一节](./tasks-done.md)。
+
 > 本轮记录（v2.3.19 / 2026-11-30）：登记并完成 N2——用户反馈 Release 构建的 Windows GUI 启动即异常（控制台被 `Fyne error: Translation failure` 三行组刷屏、窗口不出现）。根因双层：① `internal/ui/ui.go` `newLangSelect` 构造期 `SetSelected` 被 Fyne 无条件触发 `OnChanged` → `render()` 无限递归（主因）；② Fyne v2.8.2 内置 15 个 base 语种全缺 `(Select one)`/`(Parent)` 译键，go-i18n 对非 en 语言缺键必返 `MessageNotFoundErr` 致每次构造 Select 刷一条 LogError（次因）。修复：构造期「先 SetSelected 后挂 OnChanged」+ `active` 守卫；新增 `internal/ui/fyne_lang.go` 幂等补译 15 语种（刻意不注册 zh-Hant）。回归测试 5 个（含 zh-Hans 查键无报错）；测试计数同步 25 文件 / 78 函数。门禁全过，tag `v2.3.19` 发版 run `46373563372` 全绿（同 SHA 两条 ci run 全绿），Release [v2.3.19](https://github.com/sutchan/RepoManager/releases/tag/v2.3.19) 发布并抽样验证嵌套结构与 SHA256 一致，归档至 [tasks-done.md 第二十节](./tasks-done.md)。
 
 ---
 
 ## 进行中 / 待办
 
-（2026-11-30：N2 已完成并归档至 [tasks-done.md 第二十节](./tasks-done.md)，当前无进行中 / 待办任务。）
+（2026-11-30：N3 进行中——Windows exe 去除额外控制台窗口（双窗口 → 单 GUI 窗口），详见上方 v2.3.20 本轮记录；其余无待办任务。）
 
 > 已知限制（`windows/arm64` 无交叉工具链、`linux/arm64` 缺 arm64 架构开发库）登记于 [MAINTAINERS.md §6](./MAINTAINERS.md)，不属待办。本机无 gcc，`go test -race` 已纳入 `ci.yml`（ubuntu runner）验证，不属待办。
 

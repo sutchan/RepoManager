@@ -1,4 +1,4 @@
-# scripts/build.ps1 v2.0.2
+# scripts/build.ps1 v2.3.20
 # Go 交叉编译脚本：产出各平台单文件可执行程序到 bin/。
 # 构建期注入 10 位 build 编号（yymmddhhmm），见 docs/CONTRIBUTING.md §8.2。
 #
@@ -44,7 +44,10 @@ foreach ($t in $targets) {
     $ext = if ($t.os -eq "windows") { ".exe" } else { "" }
     $name = "repo-manager-$($t.os)-$($t.arch)$ext"
     Write-Host "build $name (build $buildID)"
-    go build -trimpath -ldflags "-s -w -X repo-manager/internal/buildinfo.BuildID=$buildID" -o (Join-Path $out $name) ./cmd/repo-manager
+    $ldflags = "-s -w -X repo-manager/internal/buildinfo.BuildID=$buildID"
+    # Windows 链接为 GUI 子系统：启动只保留程序窗口，不额外弹出控制台窗口。
+    if ($t.os -eq "windows") { $ldflags = "-H windowsgui $ldflags" }
+    go build -trimpath -ldflags $ldflags -o (Join-Path $out $name) ./cmd/repo-manager
     if ($LASTEXITCODE -ne 0) { exit 1 }
     $built++
 }

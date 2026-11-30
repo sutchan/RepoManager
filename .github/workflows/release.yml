@@ -1,4 +1,4 @@
-# .github/workflows/release.yml v2.3.17
+# .github/workflows/release.yml v2.3.20
 # 发布工作流（行为契约见 docs/CONTRIBUTING.md §8.4）：
 # tag push 或手动触发 → version 读取唯一权威源 → build 多平台矩阵
 # → package 统一打包为 <产品名>-v<版本>-<os>-<arch>.<扩展名> 并保留 artifact
@@ -76,7 +76,11 @@ jobs:
           NAME="repo-manager-${GOOS}-${GOARCH}"
           if [ "$GOOS" = "windows" ]; then NAME="$NAME.exe"; fi
           echo "build $NAME (build $BUILD_ID)"
-          go build -trimpath -ldflags "-s -w -X repo-manager/internal/buildinfo.BuildID=$BUILD_ID" -o "dist/$NAME" ./cmd/repo-manager
+          LDFLAGS="-s -w -X repo-manager/internal/buildinfo.BuildID=$BUILD_ID"
+          # Windows 链接为 GUI 子系统（-H windowsgui）：双击/启动 exe 不再额外分配控制台窗口，
+          # 只保留 Fyne 程序窗口；该标志仅 Windows 目标可用，其余平台不传。
+          if [ "$GOOS" = "windows" ]; then LDFLAGS="-H windowsgui $LDFLAGS"; fi
+          go build -trimpath -ldflags "$LDFLAGS" -o "dist/$NAME" ./cmd/repo-manager
 
       - uses: actions/upload-artifact@v4
         with:

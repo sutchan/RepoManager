@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [2.3.20] - 2026-11-30
+
+### Fixed
+- **Windows 启动出现两个窗口** - Release 构建的 Windows exe 按控制台子系统（PE Subsystem `3` / Windows Console）链接，双击启动时除 Fyne 程序窗口外还自动分配一个黑色控制台窗口（标题栏为 exe 路径，用户实测 v2.3.19 包复现）；三处构建入口（`.github/workflows/release.yml` build job、`scripts/build.ps1`、`scripts/build.sh`）对 Windows 目标追加 `-H windowsgui` 链接标志，PE 改为 GUI 子系统（Subsystem `2` / Windows GUI），启动只保留一个程序窗口；macOS / Linux 目标链接参数不变
+
+### Changed
+- **版本** - bump `2.3.19 → 2.3.20`，按 CONTRIBUTING §8.2 同步全部版本展示位（权威源 `version.go`、`package.json` / `package-lock.json`、徽章与页脚、tokens、14 份文档标题、SECURITY、落地页生成脚本）；`ARCHITECTURE.md` 构建注入行与 `INSTALL.md` 构建说明补充 Windows GUI 子系统约定
+
 ## [2.3.19] - 2026-11-30
 
 ### Fixed

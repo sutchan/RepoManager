@@ -1,4 +1,4 @@
-# Repo Manager 开发规范与贡献指南 v2.3.19
+# Repo Manager 开发规范与贡献指南 v2.3.20
 
 > 本文是 Repo Manager 仓库的**唯一开发规范来源**，规定「如何改代码、如何写文档、如何提交与评审」。
 > 本文存放于 `docs/`；所有贡献者（含 AI 协作会话）在动手前必须阅读本文。
@@ -417,7 +417,7 @@ git diff --check                   # 无空白错误
 **页脚版本与 build 编号（强制）**：应用页面的**页脚区**是版本号与 build 编号的唯一展示位置；页眉 / 顶部栏 / 其他区块一律不得出现版本号，页脚若原本展示「更新日期」一律改为 build 编号。
 
 - **统一格式（全项目唯一）**：`vX.Y.Z · build yymmddhhmm`（示例 `v2.3.4 · build 2611221000`）——小写 `v`、`·` 两侧各一个空格、10 位构建时间（2 位年份 + 月 + 日 + 时 + 分，24 小时制）。禁止 `V2.3.4· build ...`（大写 V / 缺空格）与 12 位 `yyyymmddhhmm`；该格式对 Go GUI 页脚、CLI `-h`、参考界面页脚与落地页页脚一律适用。
-- **Go 产品本体**：`internal/buildinfo/version.go` 的 `Version` 与 `BuildID`，由 `Footer()` 生成页脚文本；`internal/ui/ui.go` 用 `container.NewBorder` 的 bottom 区渲染（`NewBorder` 底部即页脚，页脚容器在 Web 侧须带 `id="app-footer"`）。`scripts/build.ps1`（`(Get-Date).ToString("yyMMddHHmm")`）/ `scripts/build.sh`（`date +%y%m%d%H%M`）在构建期以 `-ldflags "-X repo-manager/internal/buildinfo.BuildID=<10位>"` 注入；未注入时从 `debug.ReadBuildInfo` 的 `vcs.time` 推导本地时间（Go 布局 `0601021504`），仍缺失则回退为仅版本号。CLI `-h` 的 `BuildInfo()` 输出不算页面页眉。
+- **Go 产品本体**：`internal/buildinfo/version.go` 的 `Version` 与 `BuildID`，由 `Footer()` 生成页脚文本；`internal/ui/ui.go` 用 `container.NewBorder` 的 bottom 区渲染（`NewBorder` 底部即页脚，页脚容器在 Web 侧须带 `id="app-footer"`）。`scripts/build.ps1`（`(Get-Date).ToString("yyMMddHHmm")`）/ `scripts/build.sh`（`date +%y%m%d%H%M`）在构建期以 `-ldflags "-X repo-manager/internal/buildinfo.BuildID=<10位>"` 注入；Windows 目标另加 `-ldflags "-H windowsgui"` 链接为 PE GUI 子系统（Subsystem 2），双击 exe 只保留程序窗口、不额外分配控制台窗口（macOS / Linux 不传该标志）；未注入时从 `debug.ReadBuildInfo` 的 `vcs.time` 推导本地时间（Go 布局 `0601021504`），仍缺失则回退为仅版本号。CLI `-h` 的 `BuildInfo()` 输出不算页面页眉。
 - **已弃用 Web 参考界面**：`next.config.ts` 从 `package.json` 读取版本并注入 `NEXT_PUBLIC_APP_VERSION` 与 10 位 `NEXT_PUBLIC_BUILD_ID`，`src/app/page.tsx` 的 `<footer id="app-footer">` 展示，注入缺失时回退仅显示版本号。
 - **落地页**：`scripts/gen-landing-version.mjs` 从版本权威源读取 `Version` 并生成 10 位 build 编号，写入 `landing/assets/version.js` 的 `label`（`npm run landing:version`），页脚渲染该 label；生成文件禁止手工修改。
 - **禁止**：在页面 / 组件硬编码版本号或 build 编号；禁止运行时用 `new Date()` / `time.Now()` 现场生成（必须构建期注入，保证同一构建内稳定）。

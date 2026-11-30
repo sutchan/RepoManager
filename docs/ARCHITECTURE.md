@@ -1,4 +1,4 @@
-# Repo Manager 项目概述与架构设计 v2.3.19
+# Repo Manager 项目概述与架构设计 v2.3.20
 
 > 本文回答「这是什么、为什么这样设计、如何运转」；功能行为契约见 [OPENSPEC.md](./OPENSPEC.md)，安装部署见 [INSTALL.md](./INSTALL.md)，CLI 接口契约见 [CLI-REFERENCE.md](./CLI-REFERENCE.md)，操作步骤见 [USER-GUIDE.md](./USER-GUIDE.md)。
 > 与代码冲突时以代码为准，并按 [CONTRIBUTING.md §1.1](./CONTRIBUTING.md) 裁决同步本文。
@@ -52,7 +52,7 @@ Repo Manager 是一个**本地单文件桌面 / CLI 工具**，围绕 `REPO_ROOT
 | 语言 | Go 1.25（`go.mod:3`） | 单文件静态编译、跨平台交叉编译成熟、标准库覆盖文件与进程操作 |
 | GUI | Fyne v2.8.2（`go.mod:5`，唯一直接依赖） | 纯 Go 声明式 API、三平台一致渲染、自带暗色主题与对话框 |
 | GUI 渲染依赖 | go-gl/gl + go-gl/glfw v3.4（间接依赖） | Fyne 默认标签经 OpenGL 渲染；Linux 下需 X11 + Wayland 开发库（见 [INSTALL.md §2](./INSTALL.md)） |
-| 构建注入 | `-ldflags -X`（`scripts/build.ps1:47` / `build.sh:45-47`） | 版本号与 build 编号构建期注入，运行期稳定（[CONTRIBUTING.md §8.2](./CONTRIBUTING.md)） |
+| 构建注入 | `-ldflags -X`（`scripts/build.ps1` / `scripts/build.sh`） | 版本号与 build 编号构建期注入，运行期稳定；Windows 目标另加 `-H windowsgui` 链接为 GUI 子系统，启动只保留程序窗口、不额外分配控制台窗口（[CONTRIBUTING.md §8.2](./CONTRIBUTING.md)） |
 | 国际化 | 内置 `internal/i18n`（无第三方库） | 仅 3 种语言 `zh` / `zh-Hant` / `en`，词条量小，避免依赖膨胀 |
 | 配置 | INI（`internal/config` 自实现） | 5 个键、保留注释与未知行、原子替换，无需解析库 |
 
