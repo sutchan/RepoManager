@@ -1,4 +1,4 @@
-// internal/config/config_test.go v2.3.6
+// internal/config/config_test.go v2.3.22
 
 package config
 
@@ -59,6 +59,9 @@ func TestSaveLoadRoundtrip(t *testing.T) {
 	}
 	if strings.Contains(content, ".tmp") {
 		t.Fatal("不应残留临时文件内容")
+	}
+	if !strings.HasSuffix(content, "\n") {
+		t.Fatal("配置文件应以换行结尾，避免后续追加键时与末行粘连")
 	}
 }
 

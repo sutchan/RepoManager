@@ -1,6 +1,6 @@
 //go:build !nogui
 
-// internal/ui/fyne_lang_test.go v2.3.19
+// internal/ui/fyne_lang_test.go v2.3.22
 
 package ui
 

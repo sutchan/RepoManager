@@ -1,4 +1,4 @@
-// src/lib/i18n/dict.zh-hant.ts v2.3.21
+// src/lib/i18n/dict.zh-hant.ts v2.3.22
 // 繁體中文詞條：鍵集合須與 dict.zh.ts 完全一致（scripts/i18n-parity.test.mjs 校驗）。
 export const zhHant = {
   appTitle: "Repo Manager",
@@ -46,7 +46,7 @@ export const zhHant = {
   f5t: "安裝全域依賴",
   f5d: "分五組安裝常用前端工具鏈，新機器一次設定完成。",
   f6t: "清理所有專案快取",
-  f6d: "依白名單清理儲存庫根目錄下各專案的快取與本機依賴。",
+  f6d: "依白名單清理儲存庫根目錄下各專案的快取與本機依賴，並刪除 lock 檔案。",
   f7t: "清理 Vite / 建置快取",
   f7d: "清理 .vite / .turbo / .angular 等建置產物目錄。",
 
@@ -58,7 +58,7 @@ export const zhHant = {
   s3: "遞迴掃描預設 3 層，可設定 1–8，跳過依賴與產物目錄",
   s4: "執行日誌寫入執行檔同目錄，便於事後回溯",
   safetyCardTitle: "先跑一遍 -dry-run",
-  safetyCardDesc: "在隔離目錄預演，核對輸出與預期一致後再正式執行；lock 檔案與原始碼不在清理範圍。",
+  safetyCardDesc: "在隔離目錄預演，核對輸出與預期一致後再正式執行；功能 6 會刪除 lock 檔案，執行前請先提交或備份。",
 
   startEyebrow: "快速開始",
   startTitle: "三步開始",
@@ -95,7 +95,7 @@ export const zhHant = {
   q3: "介面語言能切換嗎？",
   a3: "支援簡體中文、繁體中文與英文，選擇會被記住；CLI 說明固定為英文。",
   q4: "清理會刪掉什麼？",
-  a4: "只處理白名單內快取目錄與專案本機依賴；原始碼、lock 檔案與設定不在清理範圍。",
+  a4: "只處理白名單內快取目錄與專案本機依賴；原始碼與設定不在清理範圍，但功能 6 會刪除 package-lock.json / yarn.lock / pnpm-lock.yaml，執行前請先提交或備份。",
 
   footerNote: "開源 · MIT 授權 · 全部操作在本機完成",
   linkDocs: "文件中心",

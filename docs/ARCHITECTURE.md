@@ -1,4 +1,4 @@
-# Repo Manager 项目概述与架构设计 v2.3.21
+# Repo Manager 项目概述与架构设计 v2.3.22
 
 > 本文回答「这是什么、为什么这样设计、如何运转」；功能行为契约见 [OPENSPEC.md](./OPENSPEC.md)，安装部署见 [INSTALL.md](./INSTALL.md)，CLI 接口契约见 [CLI-REFERENCE.md](./CLI-REFERENCE.md)，操作步骤见 [USER-GUIDE.md](./USER-GUIDE.md)。
 > 与代码冲突时以代码为准，并按 [CONTRIBUTING.md §1.1](./CONTRIBUTING.md) 裁决同步本文。
@@ -56,7 +56,7 @@ Repo Manager 是一个**本地单文件桌面 / CLI 工具**，围绕 `REPO_ROOT
 | 国际化 | 内置 `internal/i18n`（无第三方库） | 仅 3 种语言 `zh` / `zh-Hant` / `en`，词条量小，避免依赖膨胀 |
 | 配置 | INI（`internal/config` 自实现） | 5 个键、保留注释与未知行、原子替换，无需解析库 |
 
-**弃用说明**：仓库根 `src/`（Next.js 参考界面）自 v2.0.0 起弃用，仅作 UI 参考保留，不参与产品构建；`RepoCleaner.bat` / `lang.ini` 为 v1.x 遗留参考。
+**展示页说明**：仓库根 `src/`（Next.js 16）自 v2.3.21 起为**对外产品展示页**，经 Vercel 部署到 `https://repo.appti.cn/`，只做静态展示、不执行清理；`landing/` 为历史静态稿。`RepoCleaner.bat` / `lang.ini` 为 v1.x 遗留参考。
 
 **构建 / 发布矩阵口径**：`scripts/build.sh` / `scripts/build.ps1` 定义 6 个本地交叉目标；CI 发布矩阵当前仅 4 个（缺 `linux/arm64`、`windows/arm64`，原因见 [MAINTAINERS.md §6](./MAINTAINERS.md)）。二者差异属实，非文档漂移；统一排期见 §7.4 S15。
 
@@ -236,7 +236,7 @@ flowchart LR
 | S11 | `npm install -g` 使用 `exec.Command(...).CombinedOutput()`（`install.go:47-51`），无超时、无取消；网络异常时可能无限挂起 | 用 `context.WithTimeout`（默认 10 分钟，可选配置键）配合 `exec.CommandContext`；超时返回明确错误并进入 S10 的失败汇总 | 单组安装最长 10 分钟后失败退出；CI 可设更短超时，消除挂起 | P2 |
 | S12 | 非法功能号被当作路径（`main.go:72-79`），GUI 模式下该路径未传给 `runGUI`（`main.go:58-64`），用户输入无声失效；无 `-version` 快捷 flag | 对既非 1–7 又非有效目录的首参输出用法错误并以非零码退出；GUI 接收路径回填初始 `REPO_ROOT`；补 `-version`（与 `-h` 共用 `buildinfo.BuildInfo()`） | 参数错误可见、可诊断；版本查询步骤由「读帮助全文」简化为一条 flag | P2 |
 | S13 | `i18n.T` / `Logs` 为**整字典级**回退（`i18n.go:98-103`、`log.go`），新增字段漏译会显示空串，与 §4「繁中缺词条回退简中」的既有表述不符 | 实现字段级 fallback：字典缺键时按 `zh-Hant` → `zh` 逐字段取值；新增三语键集合 parity 测试并纳入 `ci.yml` | 单语漏译不再产生空串；键漂移在 CI 阶段被拦截 | P2 |
-| S14 | `src/` 参考界面无 `*.test.*` / `*.spec.*`，其 i18n 与数据层回归无自动门禁（已弃用但仍在仓库） | 为 `src/lib/i18n.ts` 与 `src/lib/data/*` 增加 Vitest 单测（键 parity、数据形状），仅测逻辑不测 UI；纳入 `ci.yml` 的 npm 步骤 | 弃用资产不再无人看管；新增 1 个 CI 步骤，逻辑回归自动化 | P3 |
+| S14 | `src/` 展示页无 UI 自动化测试 | 已用零依赖 `scripts/i18n-parity.test.mjs` 覆盖三语键 parity 与 `Dict` 类型键比对（`check:i18n`，v2.3.21）；展示页仅静态版式，交互由 `next build` 与人工冒烟兜底 | 文案漂移在 CI 阶段被拦截 | P3 |
 | S15 | 构建脚本定义 6 个交叉目标（`build.sh:20-27` / `build.ps1:18-25`），release 矩阵仅 4 个（`release.yml:46-50`），易被误判为文档漂移 | 已在 §2 与 [INSTALL.md §4](./INSTALL.md) 标注「本地 6 / CI 4」口径；后续在 S8 评估安装包时决定补齐 arm64 依赖或长期保留差异说明 | 差异有单一解释位；发布矩阵与脚本口径不再互相矛盾 | P3 |
 
 > 本轮已直接实施（不列入待办）：配置读取失败退出码由 0 改为 1（`cmd/repo-manager/main.go`）、FAQ 统一索引（`TROUBLESHOOTING.md` §0）、角色权限矩阵（`USER-GUIDE.md` §1.1）、OpenAPI 3.1 CLI 契约映射（`CLI-REFERENCE.md` 附录 A）。历史快照 S1–S9 与本轮 S10–S15 的实施状态以 [tasks.md](./tasks.md) 为准。

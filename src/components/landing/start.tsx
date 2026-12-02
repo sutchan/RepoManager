@@ -1,4 +1,4 @@
-// src/components/landing/start.tsx v2.3.21
+// src/components/landing/start.tsx v2.3.22
 import { FolderTree, Terminal } from "@/components/icons";
 import { buttonClass } from "@/components/ui/button";
 import type { Dict } from "@/lib/i18n";
@@ -9,7 +9,7 @@ export function Start({ t }: { t: Dict }) {
     <section id="start" className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
       <div className="max-w-2xl">
         <p className="text-xs font-semibold tracking-[0.18em] text-primary uppercase">{t.startEyebrow}</p>
-        <h2 className="mt-3 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{t.startTitle}</h2>
+        <h2 id="start-title" className="mt-3 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{t.startTitle}</h2>
         <p className="mt-3 text-sm leading-6 text-muted-foreground">{t.startLead}</p>
       </div>
 
@@ -35,6 +35,7 @@ export function Start({ t }: { t: Dict }) {
           </div>
           <p className="mt-3 text-[13px] leading-6 text-muted-foreground">{t.guiDesc}</p>
           <a
+            id="start-gui-download"
             href={links.releases}
             target="_blank"
             rel="noreferrer"
@@ -52,7 +53,7 @@ export function Start({ t }: { t: Dict }) {
             <h3 className="text-sm font-semibold text-foreground">{t.cliTitle}</h3>
           </div>
           <p className="mt-3 text-[13px] leading-6 text-muted-foreground">{t.cliDesc}</p>
-          <code className="mt-4 block overflow-x-auto rounded-[8px] border border-border bg-background/60 px-3 py-2 font-mono text-[12px] text-foreground">
+          <code id="start-cli-cmd" className="mt-4 block overflow-x-auto rounded-[8px] border border-border bg-background/60 px-3 py-2 font-mono text-[12px] text-foreground">
             <span className="mr-1.5 select-none text-primary">$</span>
             repo-manager -dry-run 1 ~/Github
           </code>

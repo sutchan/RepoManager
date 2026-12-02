@@ -1,9 +1,18 @@
 # Repo Manager 已完成任务 (docs/tasks-done.md)
 
-> 最后更新：**2026-12-02**（新增第二十二节：N4 展示页重构完成——`repo.appti.cn` 去 mock、三语、真实功能事实；与 [tasks.md](./tasks.md) 同步时间戳）
-> 本文件归档已完成的任务（来源：用户初始 8 项综合审查任务 + 后续 v1.2.3–v1.2.6 演进 + 本轮剩余任务 + v2.0.0 Go 迁移清单 + v2.3.1 文档体系重新规划 + v2.3.2 任务核查 + v2.3.5 审查复核 + v2.3.8 文档标准化 + v2.3.10 冗余清理 + v2.3.12 剩余任务收口 + v2.3.16 代码审查修复 + 2026-11-29 CI 实证与测试加固 + v2.3.17 任务清单收口与发布门禁实证 + v2.3.18 Release 归档嵌套目录 + v2.3.19 GUI 启动递归修复 + v2.3.20 Windows 双窗口修复 + v2.3.21 展示页重构）。
+> 最后更新：**2026-12-02**（新增第二十三节：N5 全仓审查完成——修复 5 处代码 / 文案缺陷、补齐语义化 id、统一 `src/` 文档定位并 bump v2.3.22；与 [tasks.md](./tasks.md) 同步时间戳）
+> 本文件归档已完成的任务（来源：用户初始 8 项综合审查任务 + 后续 v1.2.3–v1.2.6 演进 + 本轮剩余任务 + v2.0.0 Go 迁移清单 + v2.3.1 文档体系重新规划 + v2.3.2 任务核查 + v2.3.5 审查复核 + v2.3.8 文档标准化 + v2.3.10 冗余清理 + v2.3.12 剩余任务收口 + v2.3.16 代码审查修复 + 2026-11-29 CI 实证与测试加固 + v2.3.17 任务清单收口与发布门禁实证 + v2.3.18 Release 归档嵌套目录 + v2.3.19 GUI 启动递归修复 + v2.3.20 Windows 双窗口修复 + v2.3.21 展示页重构 + v2.3.22 全仓审查与语义化 id 收口）。
 > 未完成事项只在 [tasks.md](./tasks.md) 维护。
-> 结构说明：最新批次（二十二→十）按倒序置顶，随后为一～九历史批次；编号沿用归档批次，不按出现顺序排列。
+> 结构说明：最新批次（二十三→十）按倒序置顶，随后为一～九历史批次；编号沿用归档批次，不按出现顺序排列。
+
+## 二十三、全仓审查与语义化 id 收口归档（2026-12-02）
+
+| ID | 任务 | 优先级 | 状态 | 结果 |
+|----|------|--------|------|------|
+| N5 | 审查代码 bug / 语法 / 安全 / 性能，对齐规范与 `prototype/`，补语义化 id，拆分 >200 行源码，测核心流程，同步文档与版本并提交推送 | P1 | 已完成 | 用户指令（2026-12-02）：全仓审查并对齐 `docs/` 规范、补 id、拆文件、测功能、更新文档、bump 版本、提交推送。审计与修复：① `-h` 原先在 `config.Load` 之后输出，配置损坏时帮助也不可用——改为先打印帮助再返回（`cmd/repo-manager/main.go`）；② GUI 功能 5（安装全局依赖）仍调用 `resolveRoot` 强制校验 `REPO_ROOT`，目录不存在即被拦截，与 CLI / OPENSPEC §3.5「功能 5 不访问 REPO_ROOT」不一致——改为功能 5 跳过校验并补回归测试；③ 展示页 Header 展示 `vX.Y.Z` 徽章，违反 CONTRIBUTING §8.2「页眉不得出现版本号」——移除徽章（改显 MIT），版本只在 `app-footer` 展示；④ 三语字典 `safetyCardDesc` / `a4` 称「lock 文件不在清理范围」，与功能 6 实际删除 `package-lock.json` / `yarn.lock` / `pnpm-lock.yaml` 冲突——三语改为如实说明「功能 6 会删除 lock 文件，执行前先提交或备份」，`f6d` 同步补「并删除 lock 文件」；⑤ `config.Save` 重写 INI 后不带结尾换行，后续追加键会与末行粘连——补尾换行并加测试断言。性能：功能 1 的 Node 项目筛选由「写 `.npmrc`、删 `node_modules` 两轮 `Stat(package.json)`」改为一次筛出 `projects` 后复用，作用域严格一致。语义化 id：展示页补 `site-nav` / `nav-link-*` / `lang-btn-*` / `header-github` / `hero-badge` / `hero-fact-*` / `hero-term-line-*` / `features-title` / `features-grid` / `feature-more-link` / `safety-title` / `safety-rule-*` / `safety-dryrun-cmd` / `stack-title` / `stack-grid` / `faq-title` / `faq-*-summary` / `faq-*-answer` / `footer-nav` / `footer-link-*`，页脚 id 由 `site-footer` 统一为规范要求的 `app-footer`；`landing/` 补 `landing-skip-link` / `landing-brand` / 导航 7 个 `landing-nav-*` / CTA / `landing-hero-fact-*` / 受众卡 / 技术栈卡 / 更新条目 / 联系链接 id，`app.js` 语言偏好改为仅在点击后写 `localStorage`（初始加载不再落盘），并对空字典做保护。源码行数实算 **0 个超 200 行文件**（最大 `landing/assets/dict.js` 196 行、`internal/ui/runner.go` 185 行）。文档收口：`OPENSPEC` §1 / §2.3 / §4.6 / §5.1–5.2、`CONTRIBUTING` §2.1 / §3.1 / §3.2 / §4.2 / §8.2 与词表、`ARCHITECTURE` 弃用说明与 S14、`docs/README`、`PRODUCTION-READINESS`、`INSTALL`、`MAINTAINERS`、`DESIGN-SYSTEM` §3.2 全部把 `src/` 描述为「产品展示页（Vercel 部署，纯展示）」，删除「已弃用参考界面 / mock 数据」表述；`prototype/README.md` 重写为现状说明；测试计数实算 **25 文件 / 81 函数**（`-tags nogui` 73 + `-tags ci` 8）；CHANGELOG 新增 `[2.3.22]`。版本 bump v2.3.21→v2.3.22 全套展示位（`version.go`、`package.json` / `package-lock.json`、README 徽章与页脚、tokens、14 份文档标题、SECURITY、`landing/assets/version.js` 重生成），改动文件头注释同步 v2.3.22。门禁：gofmt（空输出）/ vet(nogui) / test(nogui 8 包) / test(ci ui) / build(nogui+ci) / lint / type-check / next build（4 静态路由）/ check:i18n / check:docs（365 链接 0 失效）/ check:root-clean（27 项）/ check:asset-refs 全过；本机 `next start` 渲染核验 12 个关键 id 全部命中、页眉无版本号、版本仅在页脚，1440px 与 520px 截图版式正常 |
+
+> 来源：2026-12-02 用户直接指令（全仓审查、对齐规范、补 id、拆文件、测功能、同步文档、bump 版本、提交推送）。
+> 核验口径：`next start` + `Invoke-WebRequest` 直取 HTML 断言 id 与版本位置（React 服务端渲染会插入 `<!-- -->` 注释，版本匹配按 `2.3.22` 而非完整字符串）；Chrome 无头最小窗宽约 500px，520px 截图用于确认窄屏无横向溢出，390px 截图仍属工具假象。
 
 ## 二十二、产品展示页重构归档（2026-12-02）
 

@@ -1,4 +1,4 @@
-# Repo Manager 文档中心 v2.3.21
+# Repo Manager 文档中心 v2.3.22
 
 > 本目录是 Repo Manager **所有规范与规格文档的唯一归档位置**。
 > 仓库根只保留面向使用者的入口 [README.MD](../README.MD)、变更历史 [CHANGELOG.MD](../CHANGELOG.MD) 与 [LICENSE](../LICENSE)。
@@ -105,12 +105,12 @@ RepoManager/
 │   ├── tokens.json        # 设计令牌
 │   ├── PRODUCTION-READINESS.md  # 八类非功能要求与发布检查
 │   └── tasks.md / tasks-done.md  # 任务清单与完成归档
-├── landing/                                    # Web 展示落地页：index.html + assets/（页面 / 样式 / 三语脚本 / 版本）+ README.md
+├── landing/                                    # 历史静态落地页：index.html + assets/（视觉参考与文案样本）+ README.md
 ├── prototype/README.md                         # 原型目录说明（无规范正文、无代码）
-├── src/                                        # 参考界面应用（Next.js App Router，v2.0.0 起已弃用）
+├── src/                                        # 产品展示页（Next.js App Router，Vercel 部署 repo.appti.cn）
 │   ├── app/               # layout.tsx / page.tsx / globals.css
-│   ├── components/        # icons.tsx + ui/
-│   └── lib/               # i18n.ts / utils.ts / data/
+│   ├── components/        # icons.tsx + landing/（8 区块）+ ui/
+│   └── lib/               # i18n.ts / i18n/（三语字典）/ utils.ts / data/（showcase）
 ├── scripts/                                    # check-*.mjs（门禁）+ build.ps1 / build.sh（交叉编译）+ package-release.sh / gen-landing-version.mjs
 ├── .tmp/                                       # 会话级临时文件唯一落点（内容不入库，用完即清）
 ├── reports/                                    # 工具正式产物目录（内容不入库）
@@ -126,7 +126,7 @@ RepoManager/
 │       ├── config.yml                         # 模板配置与联系入口
 │       ├── bug_report.yml                     # 缺陷报告表单
 │       └── feature_request.yml                # 功能建议表单
-└── package.json / tsconfig.json / next.config.ts / ...  # 参考界面工程配置
+└── package.json / tsconfig.json / next.config.ts / ...  # 展示页工程配置
 ```
 
 完整目录规则见 [CONTRIBUTING.md §3](./CONTRIBUTING.md)。
@@ -138,14 +138,14 @@ RepoManager/
 在**仓库根目录**执行：
 
 ```bash
-npm install            # 安装依赖（参考界面工程）
-npm run dev            # 开发预览（参考界面）
+npm install            # 安装依赖（产品展示页工程）
+npm run dev            # 展示页开发预览
 npm run type-check     # TypeScript 类型检查
 npm run lint           # ESLint
 npm run check:docs     # 校验所有 Markdown 相对链接（含文件名大小写）
 npm run check:root-clean # 根目录清洁度门禁（临时文件是否散落）
 npm run landing:version   # 构建期注入落地页版本与 10 位 build 编号
-npm run build          # 生产构建（参考界面）
+npm run build          # 生产构建（展示页）
 npm run start          # 启动构建产物
 ```
 
@@ -190,7 +190,7 @@ CI 实际执行的门禁命令以 [`.github/workflows/ci.yml`](../.github/workfl
 | `Next.js` / `Nuxt` | NextJS / Nextjs / NuxtJS |
 | 仓库根目录（`REPO_ROOT`，含多个项目的父目录） | 与「项目根目录」混用 |
 | 项目根目录（单个项目，`REPO_ROOT` 的直接子目录） | — |
-| 参考界面应用（根 `src/`） | prototype 应用、前端工程 |
+| 产品展示页（根 `src/`） | prototype 应用、前端工程 |
 | 批处理脚本（`RepoCleaner.bat`） | bat 脚本、主程序 |
 | 产品名 `Repo Manager` / 模块与二进制 `repo-manager` | 把本地目录名或 Git 远程写成产品名（见 [MAINTAINERS.md §1](./MAINTAINERS.md)） |
 | 功能 1 ～ 功能 7（名称见 OPENSPEC §3.0） | 功能一、F1 |

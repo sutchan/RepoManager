@@ -1,4 +1,4 @@
-# Repo Manager 落地页目录 (landing/) v2.3.21
+# Repo Manager 落地页目录 (landing/) v2.3.22
 
 > **定位**：`landing/` 为历史静态稿（`index.html` + `assets/`），保留作视觉参考与 `check:i18n` 文案样本；**线上 `https://repo.appti.cn/` 由仓库根 `src/` 的 Next.js 产品展示页经 Vercel 构建部署**（v2.3.21 起重构，版块与语义 id 见 [`docs/DESIGN-SYSTEM.md` §3.2](../docs/DESIGN-SYSTEM.md)），本目录不再是发布落点。
 > 本文件记录目标受众、页面结构、视觉与交互要求、内容维护方式；功能事实见 [`docs/OPENSPEC.md`](../docs/OPENSPEC.md)，技术栈见 [`docs/CONTRIBUTING.md` §2.1](../docs/CONTRIBUTING.md)，版本历史见 [`CHANGELOG.MD`](../CHANGELOG.MD)。
@@ -78,7 +78,7 @@
 npm run check:root-clean   # 根目录无散落条目
 npm run check:docs         # Markdown 相对链接存在且大小写正确
 npm run check:asset-refs   # landing/assets 资源引用检查（告警模式）
-npm run check:i18n         # 参考界面与落地页三语键集合一致性
+npm run check:i18n         # 展示页与落地页三语键集合一致性
 npm run lint               # ESLint
 npm run type-check         # tsc --noEmit
 ```

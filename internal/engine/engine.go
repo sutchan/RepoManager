@@ -1,4 +1,4 @@
-// internal/engine/engine.go v2.3.14
+// internal/engine/engine.go v2.3.22
 
 // Package engine 实现功能 1 ～ 7 的平台无关业务逻辑；OS 差异一律经 platform.Platform。
 package engine
@@ -78,10 +78,15 @@ func EnableGlobalNodeModules(p platform.Platform, repoRoot string, lang i18n.Lan
 	if err != nil {
 		return err
 	}
+	// 先筛出 Node 项目，供写 .npmrc 与删本地依赖两阶段复用：
+	// 避免对同一目录重复 Stat(package.json)，也保证两阶段作用域严格一致。
+	projects := make([]string, 0, len(dirs))
 	for _, dir := range dirs {
-		if !platform.IsNodeProject(dir) {
-			continue
+		if platform.IsNodeProject(dir) {
+			projects = append(projects, dir)
 		}
+	}
+	for _, dir := range projects {
 		if err := ctx.Err(); err != nil {
 			return err
 		}
@@ -98,15 +103,12 @@ func EnableGlobalNodeModules(p platform.Platform, repoRoot string, lang i18n.Lan
 	}
 
 	log.Logf("%s", d.F1Step4)
-	for _, dir := range dirs {
+	for _, dir := range projects {
 		if err := ctx.Err(); err != nil {
 			return err
 		}
 		// 与 .npmrc 写入保持一致：只删除 Node 项目的本地依赖，
 		// 避免误删 REPO_ROOT 下非前端目录中的同名目录（对齐 OPENSPEC §3.1）。
-		if !platform.IsNodeProject(dir) {
-			continue
-		}
 		nm := filepath.Join(dir, "node_modules")
 		if info, err := os.Stat(nm); err == nil && info.IsDir() {
 			if opts.DryRun {

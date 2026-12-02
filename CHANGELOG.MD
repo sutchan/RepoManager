@@ -4,6 +4,25 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [2.3.22] - 2026-12-02
+
+### Fixed
+- **帮助不依赖配置** - `-h` 原先在读取 `config.ini` 之后才输出，配置损坏时连帮助都打不开；改为先输出帮助并返回，`-h` 在配置缺失或损坏时仍可用（`cmd/repo-manager/main.go`）
+- **功能 5 目录校验口径** - GUI 执行功能 5（安装全局依赖）时仍强制校验 `REPO_ROOT`，目录不存在即被拦截，与 CLI「功能 5 不访问仓库目录」不一致；改为功能 5 跳过根目录校验，其余功能保持严格校验（`internal/ui/runner.go`，新增回归测试）
+- **页眉版本号违规** - 展示页 Header 展示 `vX.Y.Z` 徽章，违反 `CONTRIBUTING.md` §8.2「页眉不得出现版本号」；移除该徽章（改显 MIT），版本只在页脚 `app-footer` 展示
+- **锁文件文案错误** - 展示页三语字典称「lock 文件不在清理范围」，与功能 6 实际删除 `package-lock.json` / `yarn.lock` / `pnpm-lock.yaml` 冲突；安全卡与 FAQ 改为如实说明「功能 6 会删除 lock 文件，执行前先提交或备份」（zh / zh-Hant / en 三语同步）
+- **配置写入末行粘连** - `Save` 重写 INI 后不带结尾换行，后续追加键会与末行粘连；统一补尾换行并加测试断言
+
+### Changed
+- **性能** - 功能 1 的 Node 项目筛选由两轮 `Stat` 改为一次筛选后复用，写入 `.npmrc` 与删除本地依赖作用域严格一致（`internal/engine/engine.go`）
+- **语义化 id** - 展示页补齐 `site-nav` / `nav-link-*` / `lang-btn-*` / `hero-badge` / `hero-fact-*` / `features-grid` / `safety-rule-*` / `stack-grid` / `faq-*-summary` / `footer-link-*` 等 id，页脚统一为 `app-footer`；`landing/` 历史稿补齐 skip-link、品牌、导航、CTA、卡片、更新条目与联系链接 id；landing 语言偏好改为仅在用户点击后写入 `localStorage`
+- **版本** - bump `2.3.21 → 2.3.22`，按 CONTRIBUTING §8.2 同步全部版本展示位（权威源 `version.go`、`package.json` / `package-lock.json`、徽章与页脚、tokens、14 份文档标题、SECURITY、落地页生成脚本）
+
+### Docs
+- **`src/` 定位收口** - `OPENSPEC.md` §1 / §2.3 / §4.6 / §5.1–5.2、`CONTRIBUTING.md` §2.1 / §3.1 / §3.2 / §4.2 / §8.2、`ARCHITECTURE.md`、`docs/README.md`、`PRODUCTION-READINESS.md`、`INSTALL.md`、`MAINTAINERS.md` 统一把 `src/` 描述为**产品展示页（Vercel 部署）**，删除「已弃用参考界面 / mock 数据」表述；`prototype/README.md` 重写为现状说明
+- **测试计数** - 实算更新为 25 个 `*_test.go` / 81 个 `Test*` 函数（`-tags nogui` 73 个；`-tags ci` 8 个 GUI 组件测试）
+- **设计系统** - `DESIGN-SYSTEM.md` §3.2 同步新增 id、页脚改名与「页眉无版本号」约定；`ARCHITECTURE.md` S14 技术债标记为已由 `check:i18n` 覆盖
+
 ## [2.3.21] - 2026-12-02
 
 ### Changed

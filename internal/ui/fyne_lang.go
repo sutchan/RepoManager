@@ -1,6 +1,6 @@
 //go:build !nogui
 
-// internal/ui/fyne_lang.go v2.3.19
+// internal/ui/fyne_lang.go v2.3.22
 
 // 本文件向 Fyne 语言包补注册其内置翻译缺失的键，消除构造组件时的 Translation failure 报错。
 package ui

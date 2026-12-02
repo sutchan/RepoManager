@@ -1,9 +1,9 @@
 # Repo Manager 任务清单 (docs/tasks.md)
 
-> 最后更新：**2026-12-02**（N4 展示页重构完成：`https://repo.appti.cn/` 由 mock 仪表盘改为正式产品展示页（三语 / 暗色 / 真实功能事实），已移除虚构扫描数据与违规「移除 lock 文件」建议；归档至 [tasks-done.md 第二十二节](./tasks-done.md)；当前无进行中 / 待办任务，无待验证项）
+> 最后更新：**2026-12-02**（N5 全仓审查完成：修复 `-h` 配置依赖、功能 5 GUI 目录校验、页眉版本号违规、锁文件文案冲突与配置末行粘连；补齐展示页 / 落地页语义化 id，统一 `src/` 文档定位；bump v2.3.22 并归档至 [tasks-done.md 第二十三节](./tasks-done.md)；当前无进行中 / 待办任务，无待验证项）
 > 登记记录：2026-11-25 依据 [ARCHITECTURE.md §7](./ARCHITECTURE.md) 快照登记 S1–S9；2026-11-26 依据同文 §7.4 补充评估登记 S10–S15，并新增「待验证技术细节」T1–T5。责任人默认为维护者（@sutchan）+ AI 协作会话，计划完成时间为明确日期；完成后归档至 [tasks-done.md](./tasks-done.md)。
 > 维护约定：已完成任务归档至 [tasks-done.md](./tasks-done.md)；本文件仅保留进行中 / 待办任务。
-> 全局版本唯一来源：`internal/buildinfo/version.go` 的 `Version`（当前 **2.3.21**）。
+> 全局版本唯一来源：`internal/buildinfo/version.go` 的 `Version`（当前 **2.3.22**）。
 > 本轮处理：2026-11-24 11:00 依据 `reports/code-review-2026-11-23.md` 的 12 项发现登记 A1–A10，逐项复核并完成其中 10 项；P2-1（繁中日志误报）与 P3-4（testify 分类无需改动）直接归档至 [tasks-done.md 第十节](./tasks-done.md)。
 > 收口记录：2026-11-24 11:20 全部 12 项审查发现处理完毕（10 项修复 + 2 项核验归档），A1–A10 归档至 [tasks-done.md 第十一节](./tasks-done.md)；该时点无未完成事项（**当前待办以下表为准**）。全量门禁（root-clean / gofmt / vet / test / build nogui / build ci / check:docs）实跑通过，`-race` 因本机无 gcc 纳入 CI 验证。
 > 核查记录：2026-11-24 11:33 按指令复核任务进度——无已完成任务需归档、无未完成任务需调整优先级 / 状态、无剩余任务可推进；本次仅同步时间戳并修正 `tasks-done.md` 头部时间戳漂移，任务状态维持不变。
@@ -33,11 +33,13 @@
 
 > 核查记录（2026-12-02 18:45）：按指令复核任务清单——本文件无「已完成未归档」条目（N1–N4 均已归档），无进行中 / 待办任务，无需调整优先级；发现并修正归档索引漏项（v2.3.20 / N3 行在上一轮替换时被覆盖），同时把 `tasks-done.md` 结构说明的「二十→十」更正为「二十二→十」。门禁复跑：`check:docs`（362 链接 0 失效）/ `check:root-clean` 通过；本轮无代码改动，不重新 bump 版本。
 
+> 本轮记录（v2.3.22 / 2026-12-02）：登记并完成 N5——用户要求「审查代码 / 对齐规范 / 补语义化 id / 拆分超 200 行文件 / 测功能 / 更新文档 / bump 版本 / 提交推送」。审计发现并修复：① `-h` 先读配置、配置损坏时帮助不可用；② GUI 功能 5 仍强制校验 `REPO_ROOT`，与 CLI 口径不一致；③ 展示页页眉展示版本号，违反 `CONTRIBUTING §8.2`；④ 三语字典称「lock 文件不在清理范围」，与功能 6 实际删除锁文件冲突；⑤ `config.Save` 重写 INI 缺尾换行。优化：功能 1 的 Node 项目筛选由两轮 `Stat` 合并为一次。语义化 id：展示页补 `site-nav` / `nav-link-*` / `lang-btn-*` / `hero-badge` / `hero-fact-*` / `features-grid` / `features-title` / `safety-rule-*` / `stack-grid` / `faq-*-summary|answer` / `footer-link-*`，页脚统一 `app-footer`；落地页补 skip-link / 品牌 / 导航 / CTA / 受众卡 / 技术栈卡 / 更新条目 / 联系链接 id，语言偏好改为点击后才写 `localStorage`。源码实算 0 个超 200 行文件（最大 `landing/assets/dict.js` 196 行）。文档：`OPENSPEC` / `CONTRIBUTING` / `ARCHITECTURE` / `docs/README` / `PRODUCTION-READINESS` / `INSTALL` / `MAINTAINERS` / `DESIGN-SYSTEM` 统一 `src/` 为「产品展示页（Vercel）」，删除「已弃用参考界面 / mock」表述；`prototype/README.md` 重写；测试计数实算 25 文件 / 81 函数（nogui 73 + ci 8）。门禁全过（gofmt / vet / test nogui / test ci ui / build nogui+ci / lint / type-check / next build / check:i18n / check:docs 365 链接 / check:root-clean / check:asset-refs）；本机 `next start` 渲染核验 12 个关键 id 全部命中、页眉无版本号、桌面与 520px 截图版式正常。归档至 [tasks-done.md 第二十三节](./tasks-done.md)。
+
 ---
 
 ## 进行中 / 待办
 
-（2026-12-02：N4 已完成并归档至 [tasks-done.md 第二十二节](./tasks-done.md)，当前无进行中 / 待办任务。）
+（2026-12-02：N4 / N5 已完成并归档至 [tasks-done.md 第二十二 / 二十三节](./tasks-done.md)，当前无进行中 / 待办任务。）
 
 > 已知限制（`windows/arm64` 无交叉工具链、`linux/arm64` 缺 arm64 架构开发库）登记于 [MAINTAINERS.md §6](./MAINTAINERS.md)，不属待办。本机无 gcc，`go test -race` 已纳入 `ci.yml`（ubuntu runner）验证，不属待办。
 
@@ -51,6 +53,7 @@
 
 | 批次 | ID | 归档位置 | 迁移时间 |
 |------|----|----------|----------|
+| v2.3.22 | N5 | [tasks-done.md 第二十三节](./tasks-done.md) | 2026-12-02 |
 | v2.3.21 | N4 | [tasks-done.md 第二十二节](./tasks-done.md) | 2026-12-02 |
 | v2.3.20 | N3 | [tasks-done.md 第二十一节](./tasks-done.md) | 2026-11-30 |
 | v2.3.19 | N2 | [tasks-done.md 第二十节](./tasks-done.md) | 2026-11-30 |

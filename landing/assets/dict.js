@@ -1,4 +1,4 @@
-// landing/assets/dict.js v2.3.16
+// landing/assets/dict.js v2.3.22
 // 三语文案（简中 → 繁中 → 英文）与产品文案同源：功能事实见 docs/OPENSPEC.md，技术栈见 docs/CONTRIBUTING.md §2.1。
 window.LANDING_DICT = {
   zh: {
@@ -46,6 +46,7 @@ window.LANDING_DICT = {
     s4: "执行日志同步写入可执行文件同目录的日志文件。",
     updatesTitle: "更新记录",
     updatesLead: "页面页脚显示当前版本与构建编号；下方为最近三条摘要，完整历史见 CHANGELOG。",
+    up14: "全仓审查：修复帮助与功能 5 的边界行为，补齐语义化 id 并同步文档",
     up13: "展示页补齐目标受众、演示、技术栈、更新记录与联系方式板块",
     up12: "新增 GUI 组件测试与操作取消，平台错误本地化",
     up11: "失败汇总、安装超时、CLI 结构化输出与配置增强",
@@ -109,6 +110,7 @@ window.LANDING_DICT = {
     s4: "執行紀錄同步寫入可執行檔同目錄的紀錄檔。",
     updatesTitle: "更新紀錄",
     updatesLead: "頁面頁尾顯示目前版本與建置編號；下方為最近三條摘要，完整歷史見 CHANGELOG。",
+    up14: "全倉審查：修正說明與功能 5 的邊界行為，補齊語意化 id 並同步文件",
     up13: "展示頁補齊目標受眾、演示、技術棧、更新紀錄與聯絡方式板塊",
     up12: "新增 GUI 元件測試與操作取消，平台錯誤本地化",
     up11: "失敗彙總、安裝逾時、CLI 結構化輸出與設定增強",
@@ -172,6 +174,7 @@ window.LANDING_DICT = {
     s4: "Execution logs are written next to the executable.",
     updatesTitle: "Changelog",
     updatesLead: "The page footer shows the current version and build ID; three recent highlights are listed below, with full history in CHANGELOG.",
+    up14: "Repo-wide review: fixed help and function 5 edge cases, added semantic ids and synced docs",
     up13: "Landing page gains audience, demo, tech stack, changelog and contact sections",
     up12: "Added GUI component tests and cancellable actions; localized platform errors",
     up11: "Failure aggregation, install timeout, structured CLI output and config enhancements",

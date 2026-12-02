@@ -1,4 +1,4 @@
-// cmd/repo-manager/main.go v2.3.16
+// cmd/repo-manager/main.go v2.3.22
 
 // 命令 repo-manager 是产品入口：解析参数后分流到命令行模式或 Fyne GUI。
 package main
@@ -31,12 +31,13 @@ func main() {
 		return
 	}
 
-	cfgPath := config.Path()
-	cfg, err := config.Load(cfgPath)
+	// 帮助不依赖配置：先输出，避免 config.ini 损坏时 -h 也报错。
 	if *showHelp {
 		printHelp()
 		return
 	}
+	cfgPath := config.Path()
+	cfg, err := config.Load(cfgPath)
 	lang := i18n.Normalize(cfg.Lang)
 	d := i18n.Logs(lang)
 	if err != nil {

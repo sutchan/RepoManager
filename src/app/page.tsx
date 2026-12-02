@@ -1,4 +1,4 @@
-// src/app/page.tsx v2.3.21
+// src/app/page.tsx v2.3.22
 // 产品展示页编排（三语实时切换）：内容全部来自仓库事实，不展示虚构扫描结果。
 "use client";
 
@@ -58,7 +58,7 @@ export default function Home() {
 
   return (
     <div id="site-root" className="min-h-screen bg-background text-foreground">
-      <SiteHeader t={t} lang={lang} onLangChange={changeLang} version={APP_VERSION} />
+      <SiteHeader t={t} lang={lang} onLangChange={changeLang} />
       <main id="main-content">
         <Hero t={t} />
         <Features t={t} />

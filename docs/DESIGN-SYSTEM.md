@@ -1,4 +1,4 @@
-# Repo Manager 设计系统 (Design System) v2.3.21
+# Repo Manager 设计系统 (Design System) v2.3.22
 
 > **本文定位**：Repo Manager 的**唯一 UI 设计规范来源**，规定设计令牌、界面结构与交互标准。
 > **v2.0.0 起**：实际 UI 为 **Go + Fyne 桌面 GUI**（`internal/ui`），配色沿用本文 §2.1 设计令牌；仓库根 `src/` 的 Next.js 应用自 **v2.3.21** 起为**对外产品展示页**（线上 `https://repo.appti.cn/`，Vercel 构建部署），不再承载 mock 扫描仪表盘；§3.1 / §3.2 描述其组件与版块结构。
@@ -138,14 +138,14 @@ Go 版 GUI 位于 `internal/ui`，遵循本文 §2.1 配色与 §4 交互标准�
 | 区块 | 语义化 id | 内容 |
 |------|-----------|------|
 | 页面容器 | `site-root`、`main-content` | 暗色底，`max-w-6xl` 居中 |
-| 顶部导航 | `site-header`、`brand-link`；锚点 `#features` / `#safety` / `#start` / `#stack` / `#faq` | 品牌 + 版本徽章 + 区块导航 + 三语分段按钮（`aria-pressed`，记忆键 `repo-manager-lang`）+ GitHub |
-| Hero | `hero`、`hero-title`、`hero-desc`、`hero-cta-download`、`hero-cta-docs`、`hero-facts`、`hero-terminal` | 主张 + 下载 / 文档 CTA + 四条事实 + 终端预演示例（命令来自 `terminalLines`） |
-| 功能 | `features`、`feature-global-deps` … `feature-vite-cache`、`feature-more` | 7 项功能卡（编号 = CLI 参数）+ 文档 CTA 卡（末行占两列，补满 3×3 网格） |
-| 安全 | `safety`、`safety-rules`、`safety-callout` | 4 条安全机制 + `-dry-run` 预演提示卡（页面唯一带底色 band） |
-| 快速开始 | `start`、`step-download`、`step-target`、`step-run`、`gui-card`、`cli-card` | 三步流程 + GUI / CLI 两卡 |
-| 技术栈 | `stack`、`stack-go`、`stack-fyne`、`stack-build-tags`、`stack-ci` | 4 格技术事实（Go / Fyne / build tag / CI） |
-| FAQ | `faq`、`faq-list`、`faq-network`、`faq-platforms`、`faq-language`、`faq-scope` | 原生 `<details>` 折叠：左标题、右列表 |
-| 页脚 | `site-footer`、`footer-version` | `vX.Y.Z · build yymmddhhmm`（`next.config.ts` 注入）+ 文档 / 更新日志 / Releases / 安全策略 / GitHub |
+| 顶部导航 | `site-header`、`brand-link`、`site-nav`、`nav-link-features` / `nav-link-safety` / `nav-link-start` / `nav-link-stack` / `nav-link-faq`、`lang-btn-zh` / `lang-btn-zh-hant` / `lang-btn-en`、`header-github` | 品牌 + MIT 徽章 + 区块导航 + 三语分段按钮（`aria-pressed`，记忆键 `repo-manager-lang`）+ GitHub；**页眉不展示版本号**（`CONTRIBUTING.md` §8.2） |
+| Hero | `hero`、`hero-badge`、`hero-title`、`hero-desc`、`hero-cta-download`、`hero-cta-docs`、`hero-facts`（含 `hero-fact-1`…`hero-fact-4`）、`hero-terminal`（含 `hero-term-line-1`…）| 主张 + 下载 / 文档 CTA + 四条事实 + 终端预演示例（命令来自 `terminalLines`） |
+| 功能 | `features`、`features-title`、`features-grid`、`feature-global-deps` … `feature-vite-cache`、`feature-more`、`feature-more-link` | 7 项功能卡（编号 = CLI 参数）+ 文档 CTA 卡（末行占两列，补满 3×3 网格） |
+| 安全 | `safety`、`safety-title`、`safety-rules`（含 `safety-rule-1`…）、`safety-callout`、`safety-dryrun-cmd` | 4 条安全机制 + `-dry-run` 预演提示卡（页面唯一带底色 band） |
+| 快速开始 | `start`、`start-title`、`start-steps`、`step-download`、`step-target`、`step-run`、`gui-card`、`start-gui-download`、`cli-card`、`start-cli-cmd` | 三步流程 + GUI / CLI 两卡 |
+| 技术栈 | `stack`、`stack-title`、`stack-grid`、`stack-go`、`stack-fyne`、`stack-build-tags`、`stack-ci` | 4 格技术事实（Go / Fyne / build tag / CI） |
+| FAQ | `faq`、`faq-title`、`faq-list`、`faq-network` … `faq-scope`（各含 `-summary` / `-answer`） | 原生 `<details>` 折叠：左标题、右列表 |
+| 页脚 | `app-footer`、`footer-version`、`footer-nav`、`footer-link-docs` / `footer-link-changelog` / `footer-link-releases` / `footer-link-security` / `footer-link-github` | `vX.Y.Z · build yymmddhhmm`（`next.config.ts` 注入）+ 文档 / 更新日志 / Releases / 安全策略 / GitHub |
 
 根布局 `layout.tsx`：`root-html` / `root-body` / `app-shell`；`metadata` 提供标题、描述与 OG 信息，`viewport` 设 `themeColor` 与 `colorScheme: dark`。
 

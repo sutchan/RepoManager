@@ -1,6 +1,6 @@
 //go:build !nogui
 
-// internal/ui/runner.go v2.3.12
+// internal/ui/runner.go v2.3.22
 
 package ui
 
@@ -49,11 +49,17 @@ type functionRunner struct {
 
 // run 执行功能：危险操作先二次确认，预演模式跳过；执行期间互斥并禁用全部功能按钮。
 func (r *functionRunner) run(fn int) {
-	root, ok := resolveRoot(r.w, r.dirEntry.Text, r.lang)
-	if !ok {
-		return
+	// 功能 5 只安装全局依赖，不访问 REPO_ROOT；GUI 与 CLI 口径一致，
+	// 不因目标目录不存在而阻断（对齐 OPENSPEC §3.5）。
+	root := platform.NormalizeRoot(r.dirEntry.Text)
+	if fn != 5 {
+		resolved, ok := resolveRoot(r.w, r.dirEntry.Text, r.lang)
+		if !ok {
+			return
+		}
+		root = resolved
+		r.cfg.RepoRoot = root
 	}
-	r.cfg.RepoRoot = root
 	opts := engine.Options{
 		DryRun:         r.dryRunCheck.Checked,
 		Recursive:      r.recursiveCheck.Checked,

@@ -1,4 +1,4 @@
-// src/components/landing/hero.tsx v2.3.21
+// src/components/landing/hero.tsx v2.3.22
 import { ArrowRight, BookOpen, Download } from "@/components/icons";
 import { buttonClass } from "@/components/ui/button";
 import type { Dict } from "@/lib/i18n";
@@ -14,7 +14,7 @@ export function Hero({ t }: { t: Dict }) {
         className="pointer-events-none absolute -top-48 left-1/2 h-96 w-[52rem] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl"
       />
       <div className="relative mx-auto w-full max-w-6xl px-4 pt-14 pb-12 sm:px-6 sm:pt-20 sm:pb-16">
-        <p className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+        <p id="hero-badge" className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
           <span className="h-1.5 w-1.5 rounded-full bg-primary" />
           {t.badge}
         </p>
@@ -54,8 +54,12 @@ export function Hero({ t }: { t: Dict }) {
         </div>
 
         <ul id="hero-facts" className="mt-10 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
-          {FACTS.map((key) => (
-            <li key={key} className="border-l-2 border-primary/40 pl-3 text-[13px] leading-5 text-muted-foreground">
+          {FACTS.map((key, index) => (
+            <li
+              key={key}
+              id={`hero-fact-${index + 1}`}
+              className="border-l-2 border-primary/40 pl-3 text-[13px] leading-5 text-muted-foreground"
+            >
               {t[key]}
             </li>
           ))}
@@ -72,8 +76,8 @@ export function Hero({ t }: { t: Dict }) {
             <span className="ml-2 font-mono text-[11px] text-muted-foreground">{t.termTitle}</span>
           </div>
           <div className="flex flex-col gap-2 overflow-x-auto px-4 py-4 sm:px-5">
-            {terminalLines.map((line) => (
-              <div key={line.cmd} className="flex flex-col gap-x-3 sm:flex-row sm:items-baseline">
+            {terminalLines.map((line, index) => (
+              <div key={line.cmd} id={`hero-term-line-${index + 1}`} className="flex flex-col gap-x-3 sm:flex-row sm:items-baseline">
                 <code className="whitespace-pre font-mono text-[12.5px] text-foreground">
                   <span className="mr-1.5 select-none text-primary">$</span>
                   {line.cmd}

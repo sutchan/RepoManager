@@ -1,4 +1,4 @@
-# Repo Manager 开放规格说明书 (OpenSpec) v2.3.21
+# Repo Manager 开放规格说明书 (OpenSpec) v2.3.22
 
 > **本文定位**：产品功能规格，定义「做什么」——7 项功能的行为契约、交互方式、环境与兼容性。
 > 开发规范（编码 / 提交 / 分支 / 审查）见 [CONTRIBUTING.md](./CONTRIBUTING.md)；UI 设计规范见 [DESIGN-SYSTEM.md](./DESIGN-SYSTEM.md)；变更历史见 [CHANGELOG.MD](../CHANGELOG.MD)；文档导航见 [docs/README.md](./README.md)。
@@ -13,7 +13,7 @@
 | 项目名称 | Repo Manager |
 | 命名层次 | 产品名 `Repo Manager` / Go 模块与二进制 `repo-manager` / 本机目录名 `RepoManager`；对照与改名清单见 [MAINTAINERS.md §1](./MAINTAINERS.md) |
 | 产品本体 | `repo-manager`（Go 编译的跨平台可执行文件，Windows / macOS / Linux 单二进制；构建需 C 工具链，运行依赖系统 OpenGL）；`RepoCleaner.bat` 为 Windows 旧版兼容脚本（**已弃用**） |
-| 参考界面应用 | 仓库根 `src/` 的 Next.js 应用为 **v1.x 遗留、已弃用的参考界面**（纯展示，不执行真实清理）；v2.0.0 起实际 UI 为 **Go + Fyne 桌面 GUI** |
+| 产品展示页 | 仓库根 `src/` 的 Next.js 16 应用，经 Vercel 部署到 `https://repo.appti.cn/`（静态预渲染）；纯展示，不执行真实清理。产品本体 UI 为 **Go + Fyne 桌面 GUI** |
 | 核心功能 | 一键管理仓库根目录下的多个前端项目：清理冗余缓存、统一管理全局 `node_modules`、节省磁盘空间 |
 | 目标用户 | 前端开发者、全栈开发者、需要管理多个 Node.js 项目的团队 |
 | 支持平台 | Windows / macOS / Linux（单一代码库，交叉编译为各平台单二进制） |
@@ -53,11 +53,11 @@
 | 危险操作二次确认 | 删除不可逆，防止误删 | 功能 1 / 6 / 7 均需确认：GUI 确认弹窗、CLI 输入 `Y` |
 | UI 选 Fyne（Go + 系统 OpenGL） | 单二进制、跨平台一致 | 构建需 C 工具链；桌面窗口复用既有设计令牌配色 |
 
-### 2.3 已弃用的参考界面应用（Next.js，v1.x 遗留）
+### 2.3 产品展示页（Next.js，Vercel）
 
-仓库根 `src/` 下的 Next.js 应用是 **v1.x 的参考界面**（纯展示 dashboard，不执行真实清理），自 v2.0.0 起**已弃用**，仅保留作历史参考，不再随产品演进；实际 UI 为 Go + Fyne（见 §2.1）。
+仓库根 `src/` 下的 Next.js 应用是**对外产品展示页**（v2.3.21 起重构，线上 `https://repo.appti.cn/`，Vercel 托管并预渲染），由 8 个区块组件组成：Header / Hero / Features / Safety / Start / Stack / FAQ / Footer；文案来自 `src/lib/i18n/dict.{zh,zh-hant,en}.ts`（键集合由 `Dict` 类型与 `check:i18n` 双重约束），结构元数据来自 `src/lib/data/showcase.ts`。
 
-> 仍可 `npm install && npm run dev` 启动作 Web 预览，但属遗留路径。`src/lib/data/repos.ts` 中的扫描结果与容量数字是**演示数据（mock）**，不得作为事实引用。
+> 页面只展示仓库事实（功能编号、平台、构建与发布流程），**不得**再放 mock 扫描结果、示意容量或与仓库规范冲突的清理建议。产品清理能力只在 Go + Fyne 桌面端与 CLI 执行（见 §3）。
 
 ### 2.4 接口契约速查与扩展指南
 
@@ -257,7 +257,7 @@ GUI 提供 3 种目录来源：使用当前目录、手动输入完整路径（�
 - 应用页面的**页脚区**是版本号与 build 编号的唯一展示位置；页眉 / 顶部栏不得出现版本号。
 - 展示格式 `vX.Y.Z · build yymmddhhmm`，示例 `v1.2.3 · build 2611051259`；build 编号为 10 位（2 位年份 + 月日时分，24 小时制）。
 - Go GUI 页脚文本由 `internal/buildinfo.Footer()` 生成；`scripts/build.ps1` / `scripts/build.sh` 在构建期通过 `-ldflags -X` 注入 `BuildID`，未注入时由 `vcs.time` 推导，仍缺失则仅显示版本号。
-- 已弃用 Web 参考界面由 `next.config.ts` 注入 `NEXT_PUBLIC_APP_VERSION` / `NEXT_PUBLIC_BUILD_ID`，在 `<footer id="app-footer">` 展示；注入缺失时回退仅显示版本号。
+- Web 展示页由 `next.config.ts` 注入 `NEXT_PUBLIC_APP_VERSION` / `NEXT_PUBLIC_BUILD_ID`（构建期生成 10 位编号），在 `<footer id="app-footer">` 展示；注入缺失时回退仅显示版本号。页眉不得出现版本号。
 - 版本权威源与同步清单见 [`CONTRIBUTING.md` §8.2](./CONTRIBUTING.md)，变更历史见 [CHANGELOG.MD](../CHANGELOG.MD)。
 
 ### 4.7 预演模式 (dry-run)
@@ -279,7 +279,7 @@ GUI 提供 3 种目录来源：使用当前目录、手动输入完整路径（�
 | 运行环境 | 编译后的 `repo-manager` 单二进制；无需额外运行时安装，运行依赖系统 OpenGL（Fyne） |
 | 构建环境 | Go ≥ 1.25（`go` 工具链）；交叉编译命令见 `CONTRIBUTING.md` §2 |
 | 依赖软件 | Node.js ≥ 18 与 npm（功能 1 / 5 需要，运行时检测） |
-| 已弃用参考界面 | Node.js ≥ 18、npm、Next.js 16（见 `package.json`，仅遗留 Web 预览） |
+| Web 展示页 | Node.js ≥ 18、npm、Next.js 16（见 `package.json`；Vercel 构建） |
 
 ### 5.2 文件结构
 
@@ -302,7 +302,7 @@ RepoManager/
 ├── config.ini                 # 运行时生成于 exe 同目录，本机配置不入库
 ├── repo-manager.log           # 运行时生成于 exe 同目录，追加写执行日志，不入库
 ├── RepoCleaner.bat / lang.ini # v1.x 旧版批处理与文案（已弃用，Go 不读取 lang.ini）
-├── src/                        # 已弃用的参考界面应用（Next.js，v2.0.0 起）
+├── src/                        # 产品展示页（Next.js，Vercel 部署 repo.appti.cn）
 └── README.MD / CHANGELOG.MD / LICENSE
 ```
 
@@ -418,7 +418,7 @@ go vet -tags nogui ./...                    # 静态检查
 go test -tags nogui -count=1 ./...          # 单元 / 临时目录集成测试
 go build -tags nogui ./...                  # 编译（nogui 标签排除 GUI 包）
 go build -tags ci ./...                     # 编译 GUI 代码（ci software driver，无需 C 工具链）
-npm ci                                      # 安装参考界面依赖（CI）
+npm ci                                      # 安装展示页依赖（CI）
 npm run check:docs                          # 校验所有 Markdown 相对链接（含大小写）
 ```
 
@@ -443,7 +443,7 @@ npm run check:docs                          # 校验所有 Markdown 相对链接
 
 ### 9.3 覆盖范围说明
 
-- 当前共 **25 个 `*_test.go`**（其中 1 个为测试辅助文件 `internal/engine/testkit_test.go`）、**78 个 `Test*` 函数**（`-tags nogui` 73 个；`-tags ci` 另含 5 个 GUI 组件测试），覆盖 8 个包：`internal/buildinfo`（页脚格式）、`internal/config`（配置读写与新键）、`internal/engine`（功能 1～7、预演、递归、失败汇总与取消上下文）、`internal/i18n`（字典完整性）、`internal/logs`（日志落盘）、`internal/platform`（目录枚举、路径校验与哨兵错误）、`cmd/repo-manager`（参数优先级与 `-json` 契约）、`internal/ui`（有界日志缓冲、进度解析、语言选择、功能按钮与取消按钮、Fyne 补译键注册）。CI 以 `-tags nogui` 运行全部测试，并以 `-tags ci` 运行 GUI 组件测试。
+- 当前共 **25 个 `*_test.go`**（其中 1 个为测试辅助文件 `internal/engine/testkit_test.go`）、**81 个 `Test*` 函数**（`-tags nogui` 73 个；`-tags ci` 另含 8 个 GUI 组件测试），覆盖 8 个包：`internal/buildinfo`（页脚格式）、`internal/config`（配置读写与新键）、`internal/engine`（功能 1～7、预演、递归、失败汇总与取消上下文）、`internal/i18n`（字典完整性）、`internal/logs`（日志落盘）、`internal/platform`（目录枚举、路径校验与哨兵错误）、`cmd/repo-manager`（参数优先级与 `-json` 契约）、`internal/ui`（有界日志缓冲、进度解析、语言选择、功能按钮与取消按钮、Fyne 补译键注册）。CI 以 `-tags nogui` 运行全部测试，并以 `-tags ci` 运行 GUI 组件测试。
 - v2.3.14 回归补强：符号链接越界防护（根目录 / 自定义清理目录 / `.next` 占位）、功能 1 只删除 Node 项目依赖、预演不回写配置、递归深度日志、三语原始字典完整性与 `RECURSIVE` 大小写；数据按当前仓库实算，新增测试后须同步本段。
 - `cmd/repo-manager` 与 `internal/ui` 的**入口纯逻辑与关键组件已覆盖**（见上），但完整 GUI 事件循环与对话框流程仍依赖 [§9.2](./CONTRIBUTING.md) 的手动冒烟清单；数据按当前仓库实算，新增测试后须同步本段。
 - 历史版本文档中的「功能 1～7 ✅ 通过」是当时的手工验证结论，不作为当前自动化覆盖证据。

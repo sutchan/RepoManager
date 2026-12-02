@@ -1,4 +1,4 @@
-// src/lib/i18n/dict.en.ts v2.3.21
+// src/lib/i18n/dict.en.ts v2.3.22
 // English copy: key set must match dict.zh.ts exactly (checked by scripts/i18n-parity.test.mjs).
 export const en = {
   appTitle: "Repo Manager",
@@ -46,7 +46,7 @@ export const en = {
   f5t: "Install global toolchain",
   f5d: "Install common frontend tooling in five groups so a new machine is ready in one go.",
   f6t: "Clean all project caches",
-  f6d: "Clear caches and local dependencies for every project under the repo root, following the allow-list.",
+  f6d: "Clear allow-listed caches and local dependencies for every project under the repo root, and remove lockfiles.",
   f7t: "Clear Vite / build caches",
   f7d: "Clear .vite / .turbo / .angular and similar build output directories.",
 
@@ -58,7 +58,7 @@ export const en = {
   s3: "Recursive scans default to 3 levels, configurable 1-8, skipping dependency and output folders",
   s4: "Logs are written next to the executable for later review",
   safetyCardTitle: "Start with a -dry-run",
-  safetyCardDesc: "Rehearse in an isolated folder, compare the output with what you expect, then run for real. Lockfiles and source code are never in scope.",
+  safetyCardDesc: "Rehearse in an isolated folder, compare the output with what you expect, then run for real. Function 6 also deletes lockfiles, so commit or back them up first.",
 
   startEyebrow: "Quick start",
   startTitle: "Three steps",
@@ -95,7 +95,7 @@ export const en = {
   q3: "Can I switch the UI language?",
   a3: "Simplified Chinese, Traditional Chinese and English, and your choice is remembered. CLI help stays in English.",
   q4: "What exactly gets deleted?",
-  a4: "Only allow-listed cache folders and project-local dependencies. Source code, lockfiles and configuration are never in scope.",
+  a4: "Only allow-listed cache folders and project-local dependencies. Source code and configuration are never in scope, but function 6 deletes package-lock.json / yarn.lock / pnpm-lock.yaml — commit or back them up first.",
 
   footerNote: "Open source · MIT licensed · everything runs locally",
   linkDocs: "Docs",

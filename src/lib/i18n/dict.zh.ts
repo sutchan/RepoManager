@@ -1,4 +1,4 @@
-// src/lib/i18n/dict.zh.ts v2.3.21
+// src/lib/i18n/dict.zh.ts v2.3.22
 // 简体中文词条：仅放文案，键集合由 src/lib/i18n.ts 的 Dict 类型约束（scripts/i18n-parity.test.mjs 校验三语一致）。
 export const zh = {
   appTitle: "Repo Manager",
@@ -46,7 +46,7 @@ export const zh = {
   f5t: "安装全局依赖",
   f5d: "分五组安装常用前端工具链，新机器一次配好。",
   f6t: "清理所有项目缓存",
-  f6d: "按白名单清理仓库根目录下各项目的缓存与本地依赖。",
+  f6d: "按白名单清理仓库根目录下各项目的缓存与本地依赖，并删除 lock 文件。",
   f7t: "清理 Vite / 构建缓存",
   f7d: "清理 .vite / .turbo / .angular 等构建产物目录。",
 
@@ -58,7 +58,7 @@ export const zh = {
   s3: "递归扫描默认 3 层，可配 1–8，跳过依赖与产物目录",
   s4: "执行日志写入可执行文件同目录，便于事后回溯",
   safetyCardTitle: "先跑一遍 -dry-run",
-  safetyCardDesc: "在隔离目录预演，核对输出与预期一致后再正式执行；lock 文件与源码不在清理范围。",
+  safetyCardDesc: "在隔离目录预演，核对输出与预期一致后再正式执行；功能 6 会删除 lock 文件，执行前请先提交或备份。",
 
   startEyebrow: "快速开始",
   startTitle: "三步开始",
@@ -95,7 +95,7 @@ export const zh = {
   q3: "界面语言能切换吗？",
   a3: "支持简体中文、繁体中文与英文，选择会被记住；CLI 帮助固定为英文。",
   q4: "清理会删掉什么？",
-  a4: "只处理白名单内的缓存目录与项目本地依赖；源码、lock 文件与配置不在清理范围。",
+  a4: "只处理白名单内的缓存目录与项目本地依赖；源码与配置不在清理范围，但功能 6 会删除 package-lock.json / yarn.lock / pnpm-lock.yaml，执行前请先提交或备份。",
 
   footerNote: "开源 · MIT 许可 · 全部操作在本地完成",
   linkDocs: "文档中心",

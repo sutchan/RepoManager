@@ -1,4 +1,4 @@
-# Repo Manager 开发规范与贡献指南 v2.3.21
+# Repo Manager 开发规范与贡献指南 v2.3.22
 
 > 本文是 Repo Manager 仓库的**唯一开发规范来源**，规定「如何改代码、如何写文档、如何提交与评审」。
 > 本文存放于 `docs/`；所有贡献者（含 AI 协作会话）在动手前必须阅读本文。
@@ -18,7 +18,7 @@
 |----------|----------|----------|----------|----------|
 | 功能行为契约 | `OPENSPEC.md` §3 / §4 / §7 | 7 项功能、交互、兼容性、已知限制 | 强制 | 功能事实以规格为准；规格与代码冲突以代码为准 |
 | 工程与协作规范 | 本文 §3 / §4 / §5 / §6 / §7 / §9 / §10 / §11 | 全部源码、脚本、文档、提交与审查 | 强制 | 流程冲突以本文为准 |
-| UI 视觉规范 | `DESIGN-SYSTEM.md` + `tokens.json` | 产品 GUI、参考界面、落地页 | 强制（遗留代码按现状） | 视觉冲突以设计系统为准 |
+| UI 视觉规范 | `DESIGN-SYSTEM.md` + `tokens.json` | 产品 GUI、展示页、历史落地页 | 强制（遗留代码按现状） | 视觉冲突以设计系统为准 |
 | 版本与发布规范 | 本文 §8 + `MAINTAINERS.md` §3 | bump、CHANGELOG、Release | 强制 | 版本权威源为 `internal/buildinfo.Version` |
 | 历史归档 | `CHANGELOG.MD` 旧版本段、`tasks-done.md` | 仅追溯，不作当前事实 | 不追溯改写 | 不得作为现行规范引用 |
 | 生产就绪门槛 | [`PRODUCTION-READINESS.md`](./PRODUCTION-READINESS.md) | 代码 / 测试 / 安全 / 性能 / 日志 / 部署 / 版本 / 文档八类非功能要求 | 强制（含 `[待实现]` 过渡项） | 非功能指标以该文为准，功能冲突以 `OPENSPEC.md` 为准 |
@@ -68,7 +68,7 @@
 | Go | **≥ 1.25**（`go.mod` 声明 1.25；产品本体 `repo-manager`） |
 | GUI 框架 | Fyne **v2.8.2**（唯一 UI 依赖；默认标签构建需 CGO + OpenGL / X11 / Wayland） |
 | Node.js | 文档最低 **≥ 18**；CI 固定 **20**（`ci.yml` / `release.yml`）；本机 `.nvmdrc` 为 **26.13.1**。贡献环境 ≥18 即可，CI 以 20 为准，本机标记仅供参考 |
-| 参考界面 | Next.js 16.3.0 / React 19.2.8 / TypeScript 5（strict）/ Tailwind 4 / ESLint 9；已弃用，仅遗留预览 |
+| 产品展示页 | Next.js 16.3.0 / React 19.2.8 / TypeScript 5（strict）/ Tailwind 4 / ESLint 9；Vercel 部署 `repo.appti.cn` |
 
 在**仓库根目录**执行（与 [`ci.yml`](../.github/workflows/ci.yml) 的 `check` job 一致；Windows 本机用对应命令观察输出）：
 
@@ -83,7 +83,7 @@ go test -tags nogui -coverprofile=reports/coverage.out ./...  # 覆盖率采集�
 go test -tags nogui -race -count=1 ./...    # race 检测（需 CGO + gcc，无 gcc 时留待 CI）
 go build -tags nogui ./...                  # 编译（nogui 排除 GUI 包）
 go build -tags ci ./...                     # 编译 GUI 代码层（software driver，无需 C 工具链）
-npm ci                                      # 安装参考界面依赖（CI）
+npm ci                                      # 安装展示页依赖（CI）
 npm run check:docs                          # 文档相对链接（含大小写）
 npm run check:asset-refs                    # 静态资源引用扫描（S18，告警模式）
 
@@ -92,7 +92,7 @@ go run ./cmd/repo-manager -h                # 命令行帮助
 ./scripts/build.sh                          # 6 目标交叉编译（macOS / Linux）
 ```
 
-> `npm run dev` / `type-check` / `lint` / `build` / `landing:version` 服务于参考界面与落地页，**不属于产品核心门禁**；产品质量门禁为上述 13 步（S18 未引用符号为强制门禁、资源引用为告警式检查），外加 §9.3 的 GUI 手动冒烟。
+> `npm run dev` / `type-check` / `lint` / `build` / `landing:version` 服务于产品展示页与历史落地页，**不属于产品核心门禁**；产品质量门禁为上述 13 步（S18 未引用符号为强制门禁、资源引用为告警式检查），外加 §9.3 的 GUI 手动冒烟。
 
 ### 2.1 技术栈与依赖矩阵
 
@@ -101,7 +101,7 @@ go run ./cmd/repo-manager -h                # 命令行帮助
 | 产品本体 | Go 1.25 + Fyne v2.8.2（CGO / 系统 OpenGL） | `go.mod` | 当前 |
 | 产品入口 | `cmd/repo-manager/`（main + gui/headless build tag） | `cmd/` | 当前 |
 | 落地页 | 原生 HTML / CSS / JS + `landing/assets/version.js` | `landing/` | 当前 |
-| 参考界面 | Next.js 16.3.0 / React 19.2.8 / TS 5 strict / Tailwind 4 / ESLint 9 | `package.json` / `tsconfig.json` | 已弃用，仅遗留预览 |
+| 产品展示页 | Next.js 16.3.0 / React 19.2.8 / TS 5 strict / Tailwind 4 / ESLint 9 | `package.json` / `tsconfig.json` | 当前（Vercel 部署） |
 | 门禁脚本 | Node 18+（CI 20）+ `scripts/check-*.mjs` | `.github/workflows/ci.yml` | 当前 |
 | 发布打包 | `scripts/package-release.sh`（zip / tar.gz + SHA256SUMS，归档内含 `RepoManager/` 顶层目录） | `.github/workflows/release.yml` | 当前 |
 
@@ -164,15 +164,17 @@ RepoManager/
 ├── go.mod / go.sum              # Go 模块定义与依赖锁定（Fyne）
 ├── cmd/repo-manager/            # 产品本体入口：main.go + gui.go（默认）/ headless.go（nogui）
 ├── internal/                    # Go 源码：buildinfo / config / engine / i18n / logs / platform / ui（7 个包）
-├── src/                         # 已弃用参考界面应用（Next.js App Router，v1.x 遗留）
+├── src/                         # 产品展示页（Next.js App Router，Vercel 部署 repo.appti.cn）
 │   ├── app/                     # 路由与全局样式：layout.tsx / page.tsx / globals.css / favicon.ico
 │   ├── components/
 │   │   ├── icons.tsx            # 内联 SVG 图标（零外部图标依赖）
+│   │   ├── landing/             # 展示页 8 个区块组件（单文件 ≤200 行）
 │   │   └── ui/                  # 无状态基础组件：alert/badge/button/card/tabs
 │   └── lib/
-│       ├── i18n.ts              # 唯一 UI 文案字典（zh / zh-Hant / en）
+│       ├── i18n.ts              # 语言类型契约与聚合出口（字典见 i18n/dict.*.ts）
+│       ├── i18n/                # zh / zh-Hant / en 三份字典
 │       ├── utils.ts             # 纯工具函数（cn 等）
-│       └── data/                # 单一数据源：repos（扫描结果 / 优化项）+ index.ts barrel
+│       └── data/                # 展示页结构元数据：showcase（语义 id / 文案键 / 外链）+ index.ts
 ├── prototype/                   # 原型目录，仅保留 README.md 说明，无代码、无规范正文
 │   └── README.md
 ├── RepoCleaner.bat              # v1.x 旧版 Windows 脚本（已弃用，保留兼容）
@@ -188,8 +190,8 @@ RepoManager/
 
 ### 3.2 组织规则
 
-1. **所有规范 / 规格文档放 `docs/`**；根只保留入口 `README.MD`、`CHANGELOG.MD`、`LICENSE`。**产品代码一律放根 `cmd/` 与 `internal/`（Go）**；`src/` 为已弃用参考界面，禁止新增功能代码；`prototype/` 只放原型说明，禁止再放回可运行代码或规范正文；**Web 展示项目的落地页面放 `landing/`**，其内容约定见 [`landing/README.md`](../landing/README.md)。
-2. **单一数据源**：产品 UI 与执行日志文案只放 `internal/i18n`（界面用 `T()`、日志用 `Logs()`）；`engine` 的业务常量（清理目录清单、依赖包列表、`.npmrc` 模板）集中在其包内定义，禁止散落在 `ui` 层。已弃用的 `src/lib/` 不再新增数据；落地页文案须与 `OPENSPEC.md` 事实一致，禁止虚构数据。
+1. **所有规范 / 规格文档放 `docs/`**；根只保留入口 `README.MD`、`CHANGELOG.MD`、`LICENSE`。**产品执行逻辑一律放根 `cmd/` 与 `internal/`（Go）**；`src/` 为对外产品展示页，只允许展示文案 / 版式 / 语义 id 变更，禁止在其中实现真实清理或扫描能力；`prototype/` 只放原型说明，禁止再放回可运行代码或规范正文；**历史静态落地页放 `landing/`**，其内容约定见 [`landing/README.md`](../landing/README.md)。
+2. **单一数据源**：产品 UI 与执行日志文案只放 `internal/i18n`（界面用 `T()`、日志用 `Logs()`）；`engine` 的业务常量（清理目录清单、依赖包列表、`.npmrc` 模板）集中在其包内定义，禁止散落在 `ui` 层。展示页文案只放 `src/lib/i18n/`，结构元数据只放 `src/lib/data/showcase.ts`；文案须与 `OPENSPEC.md` 事实一致，禁止虚构数据。
 3. **Go 依赖**：只经 `go.mod` 管理（`go get` / `go mod tidy`），提交 `go.sum`；禁止 vendor 目录与多套依赖清单并存。UI 依赖仅限 `fyne.io/fyne/v2`，不得再引入第二套 GUI 框架。
 4. **新增模块按职责落位**：入口 → `cmd/repo-manager/`；OS 差异 → `internal/platform/`；业务功能 → `internal/engine/`；配置读写 → `internal/config/`；文案 → `internal/i18n/`；界面 → `internal/ui/`；落地页 → `landing/`；规范 → `docs/`；工程脚本 → `scripts/`。
 5. **文件行数**：所有源代码文件（`.ts/.tsx/.js/.jsx/.vue/.py/.dart/.go/.java` 等）单文件 **≤ 200 行**。超出时按职责拆分为更小模块（组件拆子组件、逻辑抽纯函数/常量/类型），且**不得改变对外导出契约**。
@@ -216,7 +218,7 @@ RepoManager/
   ```
   头注释中的版本号是**该文件自身的版本**，随「本次实际修改该文件」更新；**未改动的文件不得批量刷新头注释**，因此仓库中不同文件的头注释版本并存属正常现象。
 
-### 4.2 TypeScript / React（已弃用 `src/` 参考界面，规则仅适用遗留代码）
+### 4.2 TypeScript / React（产品展示页 `src/`，同时适用历史遗留组件）
 
 - 启用 `strict`，**禁止 `any`**；需要宽松类型时用 `unknown` + 类型收窄。
 - 组件用**函数组件 + 命名导出**；仅页面/布局用 `export default`。
@@ -270,7 +272,7 @@ RepoManager/
 | Go 源文件 / 包 | `snake_case.go`；包名小写单词；平台实现用 `build tag` 后缀 | `platform_windows.go`、`engine.go` |
 | React 组件文件 | `PascalCase.tsx`（本仓库 `src/components/ui/` 沿用既有小写文件名，新增文件优先 PascalCase） | `Button.tsx` |
 | 工具 / hooks / 普通模块 | `camelCase.ts` | `useLang.ts`、`utils.ts` |
-| 数据模块 | 语义复数或主题名，`kebab-case` 可用 | `repos.ts`、`settings.ts`（示例名） |
+| 数据模块 | 语义复数或主题名，`kebab-case` 可用 | `showcase.ts`、`settings.ts`（示例名） |
 | 类型 / 接口 | `PascalCase`，不加 `I` 前缀 | `ScanResult`、`ButtonProps` |
 | 常量 | `SCREAMING_SNAKE_CASE` | `APP_VERSION`、`DEFAULT_REPO_ROOT` |
 | CSS 类名 / DOM id | `kebab-case` | `security-note`、`app-footer` |
@@ -287,7 +289,7 @@ RepoManager/
 | `node_modules`、`.next`、`dist`、`build` | 中文意译变体；代码块/行内代码用反引号 |
 | 仓库根目录（`REPO_ROOT`，含多个项目的父目录） | 项目根目录（二者含义不同，禁止混用） |
 | 项目根目录（单个项目，`REPO_ROOT` 的直接子目录） | — |
-| 参考界面应用（根 `src/` 的 Next.js 应用，已弃用） | prototype 应用、前端工程 |
+| 产品展示页（根 `src/` 的 Next.js 应用） | prototype 应用、前端工程、参考界面 |
 | 产品名 `Repo Manager` | `RepoCleaner` / `项目清洁助手`（旧名，仅 CHANGELOG 与归档文档的历史条目保留） |
 | 产品本体（`repo-manager`，Go 编译的跨平台可执行文件） | Go 版、新版本 |
 | 规范文档目录（`docs/`） | 原型目录（后者专指 `prototype/`） |
@@ -397,7 +399,7 @@ git diff --check                   # 无空白错误
 
 ### 8.2 版本号单一来源
 
-**唯一权威源：`internal/buildinfo/version.go` 的 `Version` 常量**（Go 产品本体）。`package.json` 的 `version` 保持同步（服务已弃用参考界面与文档引用），禁止在任何页面 / 组件中硬编码版本号。
+**唯一权威源：`internal/buildinfo/version.go` 的 `Version` 常量**（Go 产品本体）。`package.json` 的 `version` 保持同步（供产品展示页与文档引用），禁止在任何页面 / 组件中硬编码版本号。
 
 每次 bump 需同步以下**全局展示位**（各一处）：
 
@@ -416,9 +418,9 @@ git diff --check                   # 无空白错误
 
 **页脚版本与 build 编号（强制）**：应用页面的**页脚区**是版本号与 build 编号的唯一展示位置；页眉 / 顶部栏 / 其他区块一律不得出现版本号，页脚若原本展示「更新日期」一律改为 build 编号。
 
-- **统一格式（全项目唯一）**：`vX.Y.Z · build yymmddhhmm`（示例 `v2.3.4 · build 2611221000`）——小写 `v`、`·` 两侧各一个空格、10 位构建时间（2 位年份 + 月 + 日 + 时 + 分，24 小时制）。禁止 `V2.3.4· build ...`（大写 V / 缺空格）与 12 位 `yyyymmddhhmm`；该格式对 Go GUI 页脚、CLI `-h`、参考界面页脚与落地页页脚一律适用。
+- **统一格式（全项目唯一）**：`vX.Y.Z · build yymmddhhmm`（示例 `v2.3.4 · build 2611221000`）——小写 `v`、`·` 两侧各一个空格、10 位构建时间（2 位年份 + 月 + 日 + 时 + 分，24 小时制）。禁止 `V2.3.4· build ...`（大写 V / 缺空格）与 12 位 `yyyymmddhhmm`；该格式对 Go GUI 页脚、CLI `-h`、产品展示页页脚与历史落地页页脚一律适用。
 - **Go 产品本体**：`internal/buildinfo/version.go` 的 `Version` 与 `BuildID`，由 `Footer()` 生成页脚文本；`internal/ui/ui.go` 用 `container.NewBorder` 的 bottom 区渲染（`NewBorder` 底部即页脚，页脚容器在 Web 侧须带 `id="app-footer"`）。`scripts/build.ps1`（`(Get-Date).ToString("yyMMddHHmm")`）/ `scripts/build.sh`（`date +%y%m%d%H%M`）在构建期以 `-ldflags "-X repo-manager/internal/buildinfo.BuildID=<10位>"` 注入；Windows 目标另加 `-ldflags "-H windowsgui"` 链接为 PE GUI 子系统（Subsystem 2），双击 exe 只保留程序窗口、不额外分配控制台窗口（macOS / Linux 不传该标志）；未注入时从 `debug.ReadBuildInfo` 的 `vcs.time` 推导本地时间（Go 布局 `0601021504`），仍缺失则回退为仅版本号。CLI `-h` 的 `BuildInfo()` 输出不算页面页眉。
-- **已弃用 Web 参考界面**：`next.config.ts` 从 `package.json` 读取版本并注入 `NEXT_PUBLIC_APP_VERSION` 与 10 位 `NEXT_PUBLIC_BUILD_ID`，`src/app/page.tsx` 的 `<footer id="app-footer">` 展示，注入缺失时回退仅显示版本号。
+- **产品展示页（`src/`）**：`next.config.ts` 从 `package.json` 读取版本并在构建期生成 10 位 `NEXT_PUBLIC_BUILD_ID`，`src/app/page.tsx` 的 `<footer id="app-footer">` 展示；页眉 / 顶部栏不得出现版本号，注入缺失时回退仅显示版本号。
 - **落地页**：`scripts/gen-landing-version.mjs` 从版本权威源读取 `Version` 并生成 10 位 build 编号，写入 `landing/assets/version.js` 的 `label`（`npm run landing:version`），页脚渲染该 label；生成文件禁止手工修改。
 - **禁止**：在页面 / 组件硬编码版本号或 build 编号；禁止运行时用 `new Date()` / `time.Now()` 现场生成（必须构建期注入，保证同一构建内稳定）。
 - **验证**：`go test ./internal/buildinfo`（`Footer` 格式、回退、10 位布局）+ `npm run build` + `node scripts/gen-landing-version.mjs`（各页脚均输出 `vX.Y.Z · build <10位数字>`）。

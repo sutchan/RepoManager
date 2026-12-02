@@ -1,12 +1,13 @@
 //go:build !nogui
 
-// internal/ui/components_test.go v2.3.19
+// internal/ui/components_test.go v2.3.22
 
 package ui
 
 import (
 	"context"
 	"errors"
+	"path/filepath"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -120,4 +121,40 @@ func TestFunctionRunnerCancellation(t *testing.T) {
 		time.Sleep(10 * time.Millisecond)
 	}
 	t.Fatal("执行结束后互斥状态未释放")
+}
+
+// TestFunctionRunnerInstallSkipsRootValidation 校验功能 5 不访问 REPO_ROOT：
+// 目标目录不存在时也应直接执行（对齐 OPENSPEC §3.5，GUI 与 CLI 口径一致）。
+func TestFunctionRunnerInstallSkipsRootValidation(t *testing.T) {
+	test.NewApp()
+	defer test.NewApp()
+
+	missing := filepath.Join(t.TempDir(), "does-not-exist")
+	dirEntry := widget.NewEntry()
+	dirEntry.SetText(missing)
+	progress := newProgressView()
+	cancelBtn := widget.NewButton("cancel", nil)
+	logger := &guiLogger{out: widget.NewMultiLineEntry(), mu: &sync.Mutex{}, progress: progress}
+	done := make(chan struct{})
+
+	r := &functionRunner{
+		w: test.NewWindow(nil), p: platform.New(), cfg: &config.Config{RepoRoot: missing},
+		dirEntry: dirEntry, dryRunCheck: widget.NewCheck("", nil), recursiveCheck: widget.NewCheck("", nil),
+		progress: progress, logger: logger, cancelBtn: cancelBtn, running: &atomic.Bool{},
+		lang: i18n.Zh, dict: i18n.T(i18n.Zh), d: i18n.Logs(i18n.Zh),
+		runEngine: func(_ context.Context, fn int, _ string, _ engine.Options, _ engine.Logger) error {
+			defer close(done)
+			if fn != 5 {
+				t.Errorf("应执行功能 5，实际 %d", fn)
+			}
+			return nil
+		},
+	}
+	r.run(5)
+
+	select {
+	case <-done:
+	case <-time.After(2 * time.Second):
+		t.Fatal("功能 5 应跳过目录校验并启动执行")
+	}
 }

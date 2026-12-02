@@ -1,4 +1,4 @@
-// src/components/landing/features.tsx v2.3.21
+// src/components/landing/features.tsx v2.3.22
 import { ArrowRight, BookOpen } from "@/components/icons";
 import { buttonClass } from "@/components/ui/button";
 import type { Dict } from "@/lib/i18n";
@@ -9,11 +9,11 @@ export function Features({ t }: { t: Dict }) {
     <section id="features" className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
       <div className="max-w-2xl">
         <p className="text-xs font-semibold tracking-[0.18em] text-primary uppercase">{t.featuresEyebrow}</p>
-        <h2 className="mt-3 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{t.featuresTitle}</h2>
+        <h2 id="features-title" className="mt-3 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{t.featuresTitle}</h2>
         <p className="mt-3 text-sm leading-6 text-muted-foreground">{t.featuresLead}</p>
       </div>
 
-      <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div id="features-grid" className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {features.map((item) => (
           <article
             key={item.id}
@@ -40,6 +40,7 @@ export function Features({ t }: { t: Dict }) {
           </div>
           <p className="mt-2 max-w-xl text-[13px] leading-6 text-muted-foreground">{t.moreDesc}</p>
           <a
+            id="feature-more-link"
             href={links.docs}
             target="_blank"
             rel="noreferrer"

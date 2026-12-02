@@ -1,8 +1,8 @@
-# Repo Manager 生产就绪规范 (Production Readiness) v2.3.21
+# Repo Manager 生产就绪规范 (Production Readiness) v2.3.22
 
 > **定位**：定义产品达到「可投入生产环境」所需的质量门槛与验收口径，是八类非功能要求的**单一来源**。
 > **权威关系**：本文说「要达到什么程度」；[`CONTRIBUTING.md`](./CONTRIBUTING.md) 说「怎么开发与评审」；[`MAINTAINERS.md`](./MAINTAINERS.md) 说「怎么发布与维护」；[`OPENSPEC.md`](./OPENSPEC.md) 是功能行为契约。
-> **适用范围**：Go 产品本体（`cmd/repo-manager` + `internal/`）、CLI、GUI、落地页与发布链路；已弃用的 Next.js 参考界面（`src/`）只适用遗留代码的 lint / type-check 要求。
+> **适用范围**：Go 产品本体（`cmd/repo-manager` + `internal/`）、CLI、GUI、产品展示页与发布链路；展示页（`src/`）另适用 lint / type-check / build 门禁。
 > **状态标注**：「已具备」基于 2026-11-24 实查；「目标」中带 `[待实现]` 的条目**尚未落地**，不得写成既成事实。指标数值为**拟定目标、待实测确立基线**后方可转为强制门禁。
 
 ---
@@ -31,7 +31,7 @@
 ## 2. 测试策略（单元 / 集成 / 端到端）与覆盖率
 
 ### 2.1 已具备
-- 当前 **25 个 `*_test.go`、78 个 `Test*` 函数**（`-tags nogui` 73 个；`-tags ci` 另含 5 个 GUI 组件测试），覆盖 `buildinfo` / `config` / `engine` / `i18n` / `logs` / `platform` / `cmd/repo-manager` / `internal/ui` 八个包（`OPENSPEC.md` §9.3）；CI 以 `-tags nogui` 运行 `go test -count=1`（含 `-race`），并以 `-tags ci` 运行 GUI 组件测试。
+- 当前 **25 个 `*_test.go`、81 个 `Test*` 函数**（`-tags nogui` 73 个；`-tags ci` 另含 8 个 GUI 组件测试），覆盖 `buildinfo` / `config` / `engine` / `i18n` / `logs` / `platform` / `cmd/repo-manager` / `internal/ui` 八个包（`OPENSPEC.md` §9.3）；CI 以 `-tags nogui` 运行 `go test -count=1`（含 `-race`），并以 `-tags ci` 运行 GUI 组件测试。
 - §4.6 要求业务函数可测：扫描 / 白名单 / 配置 / 文案等纯逻辑须有测试，平台差异用接口隔离。
 - CLI 入口纯逻辑（`parseArgs` / `resolveRoot` / `-json` 契约）与 GUI 关键组件（语言选择 / 功能按钮 / 取消按钮 / 日志缓冲 / 进度解析 / Fyne 补译键注册）已覆盖测试；完整 GUI 事件循环与跨平台发版前仍按 `CONTRIBUTING.md` §9.3 做**手动冒烟**（隔离临时目录）。
 
@@ -154,12 +154,12 @@
 - 页脚统一 `vX.Y.Z · build yymmddhhmm`，构建期注入，禁止硬编码。
 
 ### 7.2 现状不足
-- 无废弃 / 弃用策略（deprecation policy）：功能弃用、文件弃用（如 `lang.ini`、`src/`）的告知周期与移除节奏未定义。
+- 无废弃 / 弃用策略（deprecation policy）：功能弃用、文件弃用（如 `lang.ini`、`landing/` 静态稿）的告知周期与移除节奏未定义。
 - 无「安全版本支持矩阵」的自动同步机制：`SECURITY.md` 曾长期停在 `2.2.x`（见 §3.2）。
 - CHANGELOG 与 `tasks-done.md` 存在内容重叠，需明确「CHANGELOG 记变更、tasks-done 记任务闭环」。
 
 ### 7.3 目标与检查清单
-- `[待实现]` 新增废弃策略：弃用公告 → 至少两个 minor 版本保留兼容 → CHANGELOG 标注 → 移除；`src/` 与 `lang.ini` 按此执行。
+- `[待实现]` 新增废弃策略：弃用公告 → 至少两个 minor 版本保留兼容 → CHANGELOG 标注 → 移除；`landing/` 静态稿与 `lang.ini` 按此执行。
 - `[待实现]` bump 清单扩展：把 `SECURITY.md` 的支持版本表纳入 §8.2 校验，避免再次漂移。
 - **职责边界（立即生效）**：CHANGELOG 记录「用户可感知的变更」，tasks-done 记录「任务闭环过程」，两者不互为副本。
 

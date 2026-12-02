@@ -1,4 +1,4 @@
-// src/components/landing/header.tsx v2.3.21
+// src/components/landing/header.tsx v2.3.22
 import { FolderTree, Github } from "@/components/icons";
 import { buttonClass } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -23,10 +23,9 @@ interface SiteHeaderProps {
   t: Dict;
   lang: Lang;
   onLangChange: (lang: Lang) => void;
-  version: string;
 }
 
-export function SiteHeader({ t, lang, onLangChange, version }: SiteHeaderProps) {
+export function SiteHeader({ t, lang, onLangChange }: SiteHeaderProps) {
   return (
     <header
       id="site-header"
@@ -39,14 +38,15 @@ export function SiteHeader({ t, lang, onLangChange, version }: SiteHeaderProps) 
           </span>
           <span className="text-[15px] font-bold tracking-tight text-foreground">Repo Manager</span>
           <span className="hidden rounded-full border border-border bg-muted px-2 py-0.5 font-mono text-[11px] text-muted-foreground sm:inline">
-            v{version}
+            MIT
           </span>
         </a>
 
-        <nav aria-label={t.navFeatures} className="ml-auto hidden items-center gap-1 md:flex">
+        <nav id="site-nav" aria-label={t.navFeatures} className="ml-auto hidden items-center gap-1 md:flex">
           {NAV.map((item) => (
             <a
               key={item.href}
+              id={`nav-link-${item.key.replace("nav", "").toLowerCase()}`}
               href={item.href}
               className="rounded-[8px] px-3 py-2 text-[13px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
@@ -64,6 +64,7 @@ export function SiteHeader({ t, lang, onLangChange, version }: SiteHeaderProps) 
             {LANGS.map((item) => (
               <button
                 key={item.id}
+                id={`lang-btn-${item.id.toLowerCase()}`}
                 type="button"
                 aria-label={item.full}
                 aria-pressed={lang === item.id}
@@ -80,6 +81,7 @@ export function SiteHeader({ t, lang, onLangChange, version }: SiteHeaderProps) 
             ))}
           </div>
           <a
+            id="header-github"
             href={links.repo}
             target="_blank"
             rel="noreferrer"

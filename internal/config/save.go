@@ -1,4 +1,4 @@
-// internal/config/save.go v2.3.14
+// internal/config/save.go v2.3.22
 
 package config
 
@@ -86,6 +86,10 @@ func Save(path string, cfg Config) error {
 		lines = append(lines, depthLine)
 	}
 	content := strings.Join(lines, "\n")
+	// INI 文件以换行结尾，避免后续追加键时与最后一行粘连。
+	if content != "" && !strings.HasSuffix(content, "\n") {
+		content += "\n"
+	}
 	// 唯一临时文件名 + Sync：多实例并发保存时不再争用固定的 config.ini.tmp，
 	// 崩溃时也不会留下半截配置；失败时清理残留。
 	tmp, err := os.CreateTemp(filepath.Dir(path), ".config-*.tmp")

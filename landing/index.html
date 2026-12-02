@@ -13,18 +13,18 @@
   <script src="assets/app.js" defer></script>
 </head>
 <body id="landing-body">
-  <a class="skip-link" href="#landing-main" data-i18n="skipLink">跳到主要内容</a>
+  <a class="skip-link" id="landing-skip-link" href="#landing-main" data-i18n="skipLink">跳到主要内容</a>
 
   <header id="landing-header" class="site-header">
-    <a class="brand" href="#landing-hero">Repo Manager</a>
+    <a class="brand" id="landing-brand" href="#landing-hero">Repo Manager</a>
     <nav id="landing-nav" aria-label="主导航" data-i18n-aria="navAriaLabel">
-      <a href="#landing-features" data-i18n="navFeatures">功能</a>
-      <a href="#landing-demo" data-i18n="navDemo">演示</a>
-      <a href="#landing-workflow" data-i18n="navWorkflow">使用步骤</a>
-      <a href="#landing-stack" data-i18n="navStack">技术栈</a>
-      <a href="#landing-updates" data-i18n="navUpdates">更新记录</a>
+      <a href="#landing-features" id="landing-nav-features" data-i18n="navFeatures">功能</a>
+      <a href="#landing-demo" id="landing-nav-demo" data-i18n="navDemo">演示</a>
+      <a href="#landing-workflow" id="landing-nav-workflow" data-i18n="navWorkflow">使用步骤</a>
+      <a href="#landing-stack" id="landing-nav-stack" data-i18n="navStack">技术栈</a>
+      <a href="#landing-updates" id="landing-nav-updates" data-i18n="navUpdates">更新记录</a>
       <a href="#landing-faq" data-i18n="navFaq" id="landing-nav-faq">常见问题</a>
-      <a href="#landing-contact" data-i18n="navContact">联系方式</a>
+      <a href="#landing-contact" id="landing-nav-contact" data-i18n="navContact">联系方式</a>
     </nav>
     <div id="landing-lang-switch" role="group" aria-label="语言切换" data-i18n-aria="langSwitchAriaLabel">
       <button type="button" data-lang="zh" id="landing-lang-zh">简体中文</button>
@@ -39,13 +39,13 @@
       <h1 id="landing-hero-title" data-i18n="heroTitle">让前端项目保持干净</h1>
       <p class="hero-desc" data-i18n="heroDesc">面向前端、全栈开发者与多 Node.js 项目团队：7 项功能统一管理全局 node_modules 与项目缓存；危险操作执行前二次确认，支持预演模式与执行日志。</p>
       <div id="landing-cta" class="cta-row">
-        <a class="btn btn-primary" href="https://github.com/sutchan/RepoManager/releases" data-i18n="ctaDownload">下载 Release</a>
-        <a class="btn btn-outline" href="https://github.com/sutchan/RepoManager/blob/main/docs/README.md" data-i18n="ctaDocs">阅读文档</a>
+        <a class="btn btn-primary" id="landing-cta-download" href="https://github.com/sutchan/RepoManager/releases" data-i18n="ctaDownload">下载 Release</a>
+        <a class="btn btn-outline" id="landing-cta-docs" href="https://github.com/sutchan/RepoManager/blob/main/docs/README.md" data-i18n="ctaDocs">阅读文档</a>
       </div>
-      <ul class="hero-facts">
-        <li data-i18n="fact1">7 项功能</li>
-        <li data-i18n="fact2">简中 / 繁中 / 英文</li>
-        <li data-i18n="fact3">Windows / macOS / Linux</li>
+      <ul class="hero-facts" id="landing-hero-facts">
+        <li id="landing-hero-fact-1" data-i18n="fact1">7 项功能</li>
+        <li id="landing-hero-fact-2" data-i18n="fact2">简中 / 繁中 / 英文</li>
+        <li id="landing-hero-fact-3" data-i18n="fact3">Windows / macOS / Linux</li>
       </ul>
     </section>
 
@@ -53,9 +53,9 @@
       <h2 id="landing-audience-title" data-i18n="audienceTitle">谁适合使用</h2>
       <p class="section-lead" data-i18n="audienceLead">面向需要同时维护多个前端项目的开发者与团队；单项目用户也能受益。</p>
       <div id="landing-audience-grid" class="card-grid">
-        <article class="card"><h3 data-i18n="aud1t">前端 / 全栈开发者</h3><p data-i18n="aud1d">用一条命令启用全局依赖，不再为每个项目重复生成 node_modules。</p></article>
-        <article class="card"><h3 data-i18n="aud2t">多项目团队</h3><p data-i18n="aud2d">统一清理仓库根目录下多个项目的缓存，按白名单执行，结果可追溯。</p></article>
-        <article class="card"><h3 data-i18n="aud3t">monorepo 维护者</h3><p data-i18n="aud3d">可选递归扫描深层包目录，默认 3 层，避免误扫依赖与产物目录。</p></article>
+        <article class="card" id="landing-audience-card-1"><h3 data-i18n="aud1t">前端 / 全栈开发者</h3><p data-i18n="aud1d">用一条命令启用全局依赖，不再为每个项目重复生成 node_modules。</p></article>
+        <article class="card" id="landing-audience-card-2"><h3 data-i18n="aud2t">多项目团队</h3><p data-i18n="aud2d">统一清理仓库根目录下多个项目的缓存，按白名单执行，结果可追溯。</p></article>
+        <article class="card" id="landing-audience-card-3"><h3 data-i18n="aud3t">monorepo 维护者</h3><p data-i18n="aud3d">可选递归扫描深层包目录，默认 3 层，避免误扫依赖与产物目录。</p></article>
       </div>
     </section>
 
@@ -106,10 +106,10 @@ repo-manager -lang en -recursive 7 ~/Github</code></pre>
       <h2 id="landing-stack-title" data-i18n="stackTitle">技术栈</h2>
       <p class="section-lead" data-i18n="stackLead">单一代码库交叉编译，平台差异收口到独立接口层。</p>
       <div id="landing-stack-grid" class="card-grid">
-        <article class="card"><h3 data-i18n="stack1t">Go 1.25+</h3><p data-i18n="stack1d">产品本体编译为 Windows / macOS / Linux 单二进制，无第三方运行时依赖。</p></article>
-        <article class="card"><h3 data-i18n="stack2t">Fyne v2.8.2</h3><p data-i18n="stack2d">桌面 GUI 使用单一 UI 依赖，配色遵循设计令牌；运行需要系统 OpenGL。</p></article>
-        <article class="card"><h3 data-i18n="stack3t">build tag 分层</h3><p data-i18n="stack3d">nogui 标签仅编译 CLI；platform 接口按 build tag 隔离 Windows / Unix 实现。</p></article>
-        <article class="card"><h3 data-i18n="stack4t">原生 HTML / CSS / JS</h3><p data-i18n="stack4d">本展示页无前端框架、无外部字体与图片请求；三语文案集中在一个脚本。</p></article>
+        <article class="card" id="landing-stack-card-1"><h3 data-i18n="stack1t">Go 1.25+</h3><p data-i18n="stack1d">产品本体编译为 Windows / macOS / Linux 单二进制，无第三方运行时依赖。</p></article>
+        <article class="card" id="landing-stack-card-2"><h3 data-i18n="stack2t">Fyne v2.8.2</h3><p data-i18n="stack2d">桌面 GUI 使用单一 UI 依赖，配色遵循设计令牌；运行需要系统 OpenGL。</p></article>
+        <article class="card" id="landing-stack-card-3"><h3 data-i18n="stack3t">build tag 分层</h3><p data-i18n="stack3d">nogui 标签仅编译 CLI；platform 接口按 build tag 隔离 Windows / Unix 实现。</p></article>
+        <article class="card" id="landing-stack-card-4"><h3 data-i18n="stack4t">原生 HTML / CSS / JS</h3><p data-i18n="stack4d">本展示页无前端框架、无外部字体与图片请求；三语文案集中在一个脚本。</p></article>
       </div>
     </section>
 
@@ -127,11 +127,11 @@ repo-manager -lang en -recursive 7 ~/Github</code></pre>
       <h2 id="landing-updates-title" data-i18n="updatesTitle">更新记录</h2>
       <p class="section-lead" data-i18n="updatesLead">页面页脚显示当前版本与构建编号；下方为最近三条摘要，完整历史见 CHANGELOG。</p>
       <ul id="landing-update-list" class="updates-list">
-        <li id="landing-update-item-1"><time datetime="2026-11-28">2026-11-28</time><span data-i18n="up13">展示页补齐目标受众、演示、技术栈、更新记录与联系方式板块</span></li>
-        <li id="landing-update-item-2"><time datetime="2026-11-26">2026-11-26</time><span data-i18n="up12">新增 GUI 组件测试与操作取消，平台错误本地化</span></li>
-        <li id="landing-update-item-3"><time datetime="2026-11-26">2026-11-26</time><span data-i18n="up11">失败汇总、安装超时、CLI 结构化输出与配置增强</span></li>
+        <li id="landing-update-item-1"><time datetime="2026-12-02">2026-12-02</time><span data-i18n="up14">全仓审查：修复帮助与功能 5 的边界行为，补齐语义化 id 并同步文档</span></li>
+        <li id="landing-update-item-2"><time datetime="2026-11-28">2026-11-28</time><span data-i18n="up13">展示页补齐目标受众、演示、技术栈、更新记录与联系方式板块</span></li>
+        <li id="landing-update-item-3"><time datetime="2026-11-26">2026-11-26</time><span data-i18n="up12">新增 GUI 组件测试与操作取消，平台错误本地化</span></li>
       </ul>
-      <p><a class="text-link" href="https://github.com/sutchan/RepoManager/blob/main/CHANGELOG.MD" data-i18n="updatesMore">查看完整更新日志</a></p>
+      <p><a class="text-link" id="landing-updates-more" href="https://github.com/sutchan/RepoManager/blob/main/CHANGELOG.MD" data-i18n="updatesMore">查看完整更新日志</a></p>
     </section>
 
     <section id="landing-faq" class="section section-alt" aria-labelledby="landing-faq-title">
@@ -154,9 +154,9 @@ repo-manager -lang en -recursive 7 ~/Github</code></pre>
       <h2 id="landing-contact-title" data-i18n="contactTitle">联系方式</h2>
       <p class="section-lead" data-i18n="contactLead">由个人维护，不提供实时支持；提问前请先查阅文档。</p>
       <ul id="landing-contact-list" class="contact-list">
-        <li id="landing-contact-item-1"><strong data-i18n="c1t">缺陷与功能建议</strong><span data-i18n="c1d">使用 Issue 模板提交，附版本号、系统与脱敏后的复现信息。</span><a href="https://github.com/sutchan/RepoManager/issues/new/choose">GitHub Issues</a></li>
-        <li id="landing-contact-item-2"><strong data-i18n="c2t">安全漏洞</strong><span data-i18n="c2d">请勿公开提 Issue，按安全策略中的私密渠道报告。</span><a href="https://github.com/sutchan/RepoManager/blob/main/.github/SECURITY.md">SECURITY.md</a></li>
-        <li id="landing-contact-item-3"><strong data-i18n="c3t">参与贡献</strong><span data-i18n="c3d">开发规范、提交格式与发版流程见贡献指南。</span><a href="https://github.com/sutchan/RepoManager/blob/main/docs/CONTRIBUTING.md">CONTRIBUTING.md</a></li>
+        <li id="landing-contact-item-1"><strong data-i18n="c1t">缺陷与功能建议</strong><span data-i18n="c1d">使用 Issue 模板提交，附版本号、系统与脱敏后的复现信息。</span><a href="https://github.com/sutchan/RepoManager/issues/new/choose" id="landing-contact-issues">GitHub Issues</a></li>
+        <li id="landing-contact-item-2"><strong data-i18n="c2t">安全漏洞</strong><span data-i18n="c2d">请勿公开提 Issue，按安全策略中的私密渠道报告。</span><a href="https://github.com/sutchan/RepoManager/blob/main/.github/SECURITY.md" id="landing-contact-security">SECURITY.md</a></li>
+        <li id="landing-contact-item-3"><strong data-i18n="c3t">参与贡献</strong><span data-i18n="c3d">开发规范、提交格式与发版流程见贡献指南。</span><a href="https://github.com/sutchan/RepoManager/blob/main/docs/CONTRIBUTING.md" id="landing-contact-contributing">CONTRIBUTING.md</a></li>
       </ul>
     </section>
   </main>

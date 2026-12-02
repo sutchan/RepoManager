@@ -1,4 +1,4 @@
-// src/components/landing/stack.tsx v2.3.21
+// src/components/landing/stack.tsx v2.3.22
 import { Layers, Package, ScanLine, Terminal } from "@/components/icons";
 import type { Dict } from "@/lib/i18n";
 import { stack } from "@/lib/data";
@@ -15,11 +15,11 @@ export function Stack({ t }: { t: Dict }) {
     <section id="stack" className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
       <div className="max-w-2xl">
         <p className="text-xs font-semibold tracking-[0.18em] text-primary uppercase">{t.stackEyebrow}</p>
-        <h2 className="mt-3 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{t.stackTitle}</h2>
+        <h2 id="stack-title" className="mt-3 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{t.stackTitle}</h2>
         <p className="mt-3 text-sm leading-6 text-muted-foreground">{t.stackLead}</p>
       </div>
 
-      <div className="mt-8 grid gap-px overflow-hidden rounded-[12px] border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+      <div id="stack-grid" className="mt-8 grid gap-px overflow-hidden rounded-[12px] border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
         {stack.map((item) => {
           const Icon = ICONS[item.id] ?? Package;
           return (

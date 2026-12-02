@@ -1,4 +1,4 @@
-# Repo Manager 安装部署指南 v2.3.21
+# Repo Manager 安装部署指南 v2.3.22
 
 > 适用对象：从零把 Repo Manager 跑起来的使用者与 CI 维护者。产品行为契约见 [OPENSPEC.md](./OPENSPEC.md)；接口参数见 [CLI-REFERENCE.md](./CLI-REFERENCE.md)；操作步骤见 [USER-GUIDE.md](./USER-GUIDE.md)。
 
@@ -34,7 +34,7 @@ Repo Manager 是**单文件可执行程序**，运行时零依赖——无需额
 | Go | **1.25+**（`go.mod:3`） | 编译 |
 | C 工具链 | gcc / clang（CGO_ENABLED=1） | 默认 GUI 标签经 Fyne + OpenGL，必须可链接 C |
 | OpenGL / 窗口库开发头 | 见 1.3 | Linux 默认标签编译必需 |
-| Node.js + npm | ≥ 18 | 参考界面工程门禁（`npm ci` / `lint` / `type-check`）与文档门禁 |
+| Node.js + npm | ≥ 18 | 产品展示页工程门禁（`npm ci` / `lint` / `type-check` / `build`）与文档门禁 |
 | PowerShell 5.1+ / bash | — | 构建脚本 `build.ps1` / `build.sh` |
 
 ### 1.3 Linux GUI 构建的 X11 / Wayland 开发库
