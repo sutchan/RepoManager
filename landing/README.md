@@ -1,7 +1,7 @@
-# Repo Manager 落地页目录 (landing/) v2.3.20
+# Repo Manager 落地页目录 (landing/) v2.3.21
 
-> **定位**：产品 Web 展示页（`index.html` + `assets/`）的唯一落点；面向想快速了解并下载 Repo Manager 的开发者。
-> 本文件记录目标受众、页面结构、视觉与交互要求、内容维护方式；功能事实见 [`docs/OPENSPEC.md`](../docs/OPENSPEC.md)，技术栈见 [`docs/CONTRIBUTING.md` §2.1](../docs/CONTRIBUTING.md)，版本历史见 [`CHANGELOG.MD`](../CHANGELOG.MD)。部署 / 上线方式仍未确定，属规划项。
+> **定位**：`landing/` 为历史静态稿（`index.html` + `assets/`），保留作视觉参考与 `check:i18n` 文案样本；**线上 `https://repo.appti.cn/` 由仓库根 `src/` 的 Next.js 产品展示页经 Vercel 构建部署**（v2.3.21 起重构，版块与语义 id 见 [`docs/DESIGN-SYSTEM.md` §3.2](../docs/DESIGN-SYSTEM.md)），本目录不再是发布落点。
+> 本文件记录目标受众、页面结构、视觉与交互要求、内容维护方式；功能事实见 [`docs/OPENSPEC.md`](../docs/OPENSPEC.md)，技术栈见 [`docs/CONTRIBUTING.md` §2.1](../docs/CONTRIBUTING.md)，版本历史见 [`CHANGELOG.MD`](../CHANGELOG.MD)。
 
 ---
 

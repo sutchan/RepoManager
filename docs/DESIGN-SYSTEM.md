@@ -1,7 +1,7 @@
-# Repo Manager 设计系统 (Design System) v2.3.20
+# Repo Manager 设计系统 (Design System) v2.3.21
 
 > **本文定位**：Repo Manager 的**唯一 UI 设计规范来源**，规定设计令牌、界面结构与交互标准。
-> **v2.0.0 起**：实际 UI 为 **Go + Fyne 桌面 GUI**（`internal/ui`），配色沿用本文 §2.1 设计令牌；仓库根 `src/` 的 Next.js 参考界面为 **v1.x 遗留、已弃用**，§3.1 / §3.2 等 Next.js 章节仅作历史参考。
+> **v2.0.0 起**：实际 UI 为 **Go + Fyne 桌面 GUI**（`internal/ui`），配色沿用本文 §2.1 设计令牌；仓库根 `src/` 的 Next.js 应用自 **v2.3.21** 起为**对外产品展示页**（线上 `https://repo.appti.cn/`，Vercel 构建部署），不再承载 mock 扫描仪表盘；§3.1 / §3.2 描述其组件与版块结构。
 > 本文归档于 `docs/`（v1.2.5 起从 `prototype/` 迁入）；`prototype/` 现仅保留原型说明，不含可运行代码或规范正文。
 > 机器可读令牌见 [tokens.json](./tokens.json)；开发规范见 [CONTRIBUTING.md](./CONTRIBUTING.md)；文档导航见 [README.md](./README.md)。
 
@@ -12,7 +12,7 @@
 ## 1. 设计原则
 
 1. **极简优先** — 留白即设计，单屏只解决一件事。
-2. **数据可追溯** — 展示数据统一来自 `src/lib/data/`；其中 `repos.ts` 为**演示数据（mock）**，已在文件头注释标明，容量数字为示意，不可作为事实引用。
+2. **数据可追溯** — 展示页数据统一来自 `src/lib/data/showcase.ts`（语义 id、文案键、外链）；该目录**不得**再放 mock 扫描结果或示意容量，页面不展示任何虚构数字。
 3. **一致令牌** — 颜色/字体全部走 `src/app/globals.css` 的 `@theme` CSS 变量生成的工具类，禁止散落硬编码颜色（`bg-background` / `text-foreground` / `text-muted-foreground` / `bg-muted` 等）。
 4. **响应式无妥协** — 移动端单列、桌面多列，断点 `sm/md/lg/xl`。
 5. **克制动效** — 仅用于引导注意力与状态反馈，时长 ≤ 300ms。
@@ -111,42 +111,43 @@ Go 版 GUI 位于 `internal/ui`，遵循本文 §2.1 配色与 §4 交互标准�
 |------|------|
 | 主窗口 | 标题 + 目标目录展示（可修改并保存到 `config.ini`） |
 | 功能按钮 1–7 | 与 `OPENSPEC.md` §3.0 功能一一对应；危险操作（1 / 6 / 7）先弹确认对话框 |
-| 语言下拉框 | 「简中 / 繁中 / 英文」实时切换界面与执行日志文案（`internal/i18n` 的 `T()` / `Logs()`）；偏好持久化到 `config.ini`（Fyne GUI 无 DOM，不设置 `<html lang>`；该属性仅弃用的 Web 参考界面使用） |
+| 语言下拉框 | 「简中 / 繁中 / 英文」实时切换界面与执行日志文案（`internal/i18n` 的 `T()` / `Logs()`）；偏好持久化到 `config.ini`（Fyne GUI 无 DOM，不设置 `<html lang>`；该属性仅 Web 展示页使用） |
 | 关于按钮 | 弹窗展示功能说明，不出现版本号（版本信息仅页脚） |
 | 结果区 | 展示每个功能的执行日志与成功消息 |
 | 预演复选框 | 「预演模式 (dry-run)」：仅输出将要执行的操作，不修改任何文件；会话级选择，不写入 `config.ini`（见 `OPENSPEC.md` §4.7） |
 | 页脚区（Border bottom） | 唯一展示 `vX.Y.Z · build yymmddhhmm`（10 位，如 `v1.2.3 · build 2611051259`），文本来自 `internal/buildinfo.Footer()`；页眉不得出现版本号（见 `CONTRIBUTING.md` §8.2） |
 
-### 3.1 基础组件 — `src/components/ui/`（已弃用，v1.x 遗留）
+### 3.1 基础组件 — `src/components/ui/`（展示页部分复用）
 
-| 组件 | 用途 | 当前页面是否使用 |
+| 组件 | 用途 | 展示页（v2.3.21）是否使用 |
 |------|------|------------------|
-| `button.tsx` | 变体 `default/primary/secondary/destructive/ghost/outline`；尺寸 `sm/md/lg/icon`；`forwardRef` 透传原生属性 | ✅ |
-| `card.tsx` | `Card` / `CardHeader` / `CardTitle` / `CardContent` | ✅（`CardDescription` 无引用，v2.3.10 已移除） |
-| `badge.tsx` | `primary/secondary/destructive/success/warning` 状态徽章 | ✅ |
-| `tabs.tsx` | `Tabs`（受控 `value` + 非受控 `defaultValue`）/ `TabsList` / `TabsTrigger` / `TabsContent` | ✅ |
-| `alert.tsx` | `Alert`（tone）+ `AlertTitle` + `AlertDescription`，`role="alert"` | ✅（仅 warning） |
+| `button.tsx` | 变体 `default/primary/secondary/destructive/ghost/outline`；尺寸 `sm/md/lg/icon`；`forwardRef` 透传原生属性；`buttonClass()` 供 `<a>` 链接按钮复用同款样式 | ✅ |
+| `card.tsx` | `Card` / `CardHeader` / `CardTitle` / `CardContent` | ❌ 改为自绘卡片（保留待用；`CardDescription` 无引用，v2.3.10 已移除） |
+| `badge.tsx` | `primary/secondary/destructive/success/warning` 状态徽章 | ❌（保留待用） |
+| `tabs.tsx` | `Tabs`（受控 `value` + 非受控 `defaultValue`）/ `TabsList` / `TabsTrigger` / `TabsContent` | ❌（保留待用） |
+| `alert.tsx` | `Alert`（tone）+ `AlertTitle` + `AlertDescription`，`role="alert"` | ❌（保留待用） |
 | ~~`table.tsx`~~ | `Table` / `THead` / `TBody` / `TR` / `TH` / `TD` | ❌ v2.3.10 已清理（页面无引用） |
 | ~~`code-block.tsx`~~ | 等宽代码展示 + 剪贴板复制（客户端组件） | ❌ v2.3.10 已清理（页面无引用） |
 
 > 所有基础组件透传 `...props`，因此可传入 `id`、`aria-*` 等属性（`CONTRIBUTING.md` §4.2 / §4.4）。
 
-### 3.2 业务页面 — `src/app/page.tsx`（已弃用，v1.x 遗留）
+### 3.2 业务页面 — `src/app/page.tsx`（产品展示页，v2.3.21 起）
 
-单页 dashboard，客户端组件（`"use client"` + `useState<Lang>`），自上而下：
+客户端组件（`"use client"` + `useState<Lang>`），三语实时切换；自上而下 8 个区块组件（`src/components/landing/*`，单文件 ≤200 行）。文案来自 `src/lib/i18n/`（`Dict` 键），结构元数据来自 `src/lib/data/showcase.ts`：
 
 | 区块 | 语义化 id | 内容 |
 |------|-----------|------|
-| 页面容器 | `repo-manager-app`（`main`）、`app-container` | 全屏暗色底，`max-w-5xl` 居中 |
-| 顶部栏 | `app-header`、`app-title`、`lang-switch`、`lang-btn-zh`、`lang-btn-en` | 标题 + 中/英实时切换 |
-| 概览卡片 | `overview`、`stat-total`、`stat-safe`、`stat-tweaks` | 扫描总数 / 安全数 / 优化项数 |
-| 安全提示 | `security-note` | `warning` 级 Alert，提示删除不可逆 |
-| 主内容 | `main-tabs`、`main-tabs-list`、`tab-scan`、`tab-tweaks` | Tabs 切换「扫描结果」/「优化建议」 |
-| 扫描结果 | `tab-content-scan`、`scan-results`、`repo-card-<repo>`、`repo-info-<repo>`、`repo-status-<repo>`、`btn-clean-<repo>` | 仓库卡片 + 风险徽章 + 清理按钮（当前为展示按钮，无实际删除行为） |
-| 优化建议 | `tab-content-tweaks`、`tweak-list`、`tweak-card-<id>`、`tweak-head-<id>` | 分类徽章 + 标题 + 说明 |
-| 页脚 | `app-footer` | 文案 + `vX.Y.Z · build yymmddhhmm`（10 位，由 `next.config.ts` 注入，见 `CONTRIBUTING.md` §8.2） |
+| 页面容器 | `site-root`、`main-content` | 暗色底，`max-w-6xl` 居中 |
+| 顶部导航 | `site-header`、`brand-link`；锚点 `#features` / `#safety` / `#start` / `#stack` / `#faq` | 品牌 + 版本徽章 + 区块导航 + 三语分段按钮（`aria-pressed`，记忆键 `repo-manager-lang`）+ GitHub |
+| Hero | `hero`、`hero-title`、`hero-desc`、`hero-cta-download`、`hero-cta-docs`、`hero-facts`、`hero-terminal` | 主张 + 下载 / 文档 CTA + 四条事实 + 终端预演示例（命令来自 `terminalLines`） |
+| 功能 | `features`、`feature-global-deps` … `feature-vite-cache`、`feature-more` | 7 项功能卡（编号 = CLI 参数）+ 文档 CTA 卡（末行占两列，补满 3×3 网格） |
+| 安全 | `safety`、`safety-rules`、`safety-callout` | 4 条安全机制 + `-dry-run` 预演提示卡（页面唯一带底色 band） |
+| 快速开始 | `start`、`step-download`、`step-target`、`step-run`、`gui-card`、`cli-card` | 三步流程 + GUI / CLI 两卡 |
+| 技术栈 | `stack`、`stack-go`、`stack-fyne`、`stack-build-tags`、`stack-ci` | 4 格技术事实（Go / Fyne / build tag / CI） |
+| FAQ | `faq`、`faq-list`、`faq-network`、`faq-platforms`、`faq-language`、`faq-scope` | 原生 `<details>` 折叠：左标题、右列表 |
+| 页脚 | `site-footer`、`footer-version` | `vX.Y.Z · build yymmddhhmm`（`next.config.ts` 注入）+ 文档 / 更新日志 / Releases / 安全策略 / GitHub |
 
-根布局 `layout.tsx`：`root-html` / `root-body` / `app-shell`，`metadata` 提供标题与描述。
+根布局 `layout.tsx`：`root-html` / `root-body` / `app-shell`；`metadata` 提供标题、描述与 OG 信息，`viewport` 设 `themeColor` 与 `colorScheme: dark`。
 
 ---
 
@@ -154,21 +155,15 @@ Go 版 GUI 位于 `internal/ui`，遵循本文 §2.1 配色与 §4 交互标准�
 
 ### 4.1 已实现
 
-- 单页 dashboard，`Tabs` 在「扫描结果」与「优化建议」间切换（非受控 `defaultValue="scan"`）。
-- 语言开关实时切换中/英（`useState` 受控，切换全部 UI 文案）。
-- 按钮 hover / active 过渡；焦点可见轮廓。
+- 区块锚点平滑滚动（`scroll-behavior: smooth` + `scroll-padding-top: 4.5rem` 避开固定导航）；`prefers-reduced-motion: reduce` 下自动关闭平滑与过渡。
+- 三语分段按钮实时切换全部文案（`useState` 受控 + `localStorage` 键 `repo-manager-lang` + 同步 `document.documentElement.lang`）。
+- FAQ 采用原生 `<details>` 折叠，无 JS 依赖，chevron 随展开旋转。
+- 按钮与卡片 hover / active 过渡；焦点可见轮廓（`focus-visible`）。
 - ~~`CodeBlock` 的复制按钮有「复制 / 已复制」状态反馈（`setTimeout` 1.5s 复位），剪贴板不可用则静默降级~~ —— 对应组件已于 v2.3.10 清理；如重新引入须保留该状态反馈与静默降级。
 
-### 4.2 规划（当前未实现）
+### 4.2 有意不实现
 
-以下为设计意图，**已弃用的参考界面是纯展示 dashboard，不执行任何真实清理动作**（真实清理由 v2.0.0 的 Go + Fyne 版实现，含二次确认），因此尚未落地：
-
-- 操作成功 / 失败的 `alert` 反馈（success / destructive）。
-- 加载态：按钮 `disabled` + 旋转指示器。原设计设想使用第三方图标库的 Spinner，但仓库**不引入任何图标库**；若实现须使用 `src/components/icons.tsx` 内联 SVG；如需加载态须按 §2.6 令牌自行定义并在页面消费。
-- 路径不存在的错误 `alert` + 重新输入（对齐批处理的行为，见 `OPENSPEC.md` §4.5）。
-- 删除前的 warning 二次确认弹层。
-- 空状态（无扫描结果时的居中图标 + 引导按钮）。
-- 清理按钮的真实行为（当前 `btn-clean-*` 无 `onClick`）。
+展示页不承载业务操作，以下交互**有意不实现**：清理按钮与二次确认弹层（清理只在 Go + Fyne 桌面端执行）；扫描结果 / 概览统计 / 空状态（页面不展示虚构数据）；路径输入与校验提示（页面无输入框）。加载态与成功 / 失败反馈仅在桌面 GUI 内实现。
 
 ---
 
@@ -176,11 +171,11 @@ Go 版 GUI 位于 `internal/ui`，遵循本文 §2.1 配色与 §4 交互标准�
 
 | 断点 | 阈值 | 设计约定 | 当前实现 |
 |------|------|----------|----------|
-| 默认 | < 640px | 单列 | `grid-cols-1` |
-| `sm` | ≥ 640px | 概览卡片 3 列 | `sm:grid-cols-3`（已实现） |
-| `md` | ≥ 768px | 多列 | 未单独定义，沿用 `sm` |
-| `lg` | ≥ 1024px | 多列 + 侧栏 | **无侧栏**（规划） |
-| `xl` | ≥ 1280px | 内容居中 | 容器 `max-w-5xl`（1024px），**非** 1200px |
+| 默认 | < 640px | 单列；只留品牌 + 三语切换 | `grid-cols-1`，`md` 以下隐藏锚点导航 |
+| `sm` | ≥ 640px | 功能 / 技术栈两列，四条事实两行 | `sm:grid-cols-2`（已实现） |
+| `md` | ≥ 768px | 顶部锚点导航展开 | `hidden md:flex`（已实现） |
+| `lg` | ≥ 1024px | 功能 3 列、安全 1.4fr/1fr、FAQ 两栏、技术栈 4 列 | 已实现（**无侧栏**） |
+| `xl` | ≥ 1280px | 内容容器 1152px 居中 | `max-w-6xl`（1152px） |
 
 > 历史版本曾写「xl 最大宽 1200px 居中」「lg 4 列 + 侧栏」，与代码不符，已按实现修正；若后续调整布局，须同步本表与 `tokens.json`（若涉及令牌）。
 
@@ -191,16 +186,16 @@ Go 版 GUI 位于 `internal/ui`，遵循本文 §2.1 配色与 §4 交互标准�
 **已实现**
 
 - 语义标签：`main` / `header` / `section` / `footer`。
-- `TabsTrigger` 有 `role="tab"` 与 `aria-selected`；`TabsContent` 有 `role="tabpanel"`；`Alert` 有 `role="alert"`。
-- 装饰性 SVG 图标带 `aria-hidden="true"`。
+- `TabsTrigger` 有 `role="tab"` 与 `aria-selected`；`TabsContent` 有 `role="tabpanel"`；`Alert` 有 `role="alert"`（组件保留，展示页未使用）。
+- 装饰性 SVG 图标带 `aria-hidden="true"`；FAQ 使用原生 `<details>` / `<summary>`，键盘可直接展开。
 - 焦点可见：全局 `:focus-visible` 轮廓（2px `primary`，`outline-offset: 2px`）。
-- 语言切换按钮使用可读文本（「中文」/「English」）而非纯图标。
+- 语言切换为三段按钮，`aria-label` 为「简体中文 / 繁體中文 / English」，并以 `aria-pressed` 标示当前语言。
 - 颜色对比：暗色底 `#0a0a0b` 配 `#ededed` 主文字、`#a1a1aa` 次级文字，满足 WCAG AA。
 
 **已知限制 / 待办**
 
 - `layout.tsx` 的 `<html lang="zh">` 是 SSR 初始值；客户端 `page.tsx` 于 v2.3.3 起随语言同步为 `zh` / `zh-Hant` / `en`，屏幕阅读器按当前语言朗读。
-- `TabsList` 未加 `role="tablist"`，Tab 之间缺少 `aria-controls` / 方向键导航。
+- `TabsList` 未加 `role="tablist"`，Tab 之间缺少 `aria-controls` / 方向键导航（Tabs 组件保留待用，展示页不涉及）。
 - ~~`CodeBlock` 复制按钮的 `aria-label="复制代码"` 未随界面语言切换~~ —— 组件已于 v2.3.10 清理；若重新引入须同步 i18n 化的 `aria-label`。
 
 ---
@@ -212,11 +207,11 @@ Go 版 GUI 位于 `internal/ui`，遵循本文 §2.1 配色与 §4 交互标准�
 | G1 | 亮色主题仅有 `tokens.json` 规划值，CSS 未实现 | §2.1 | 保持规划标注，或实现 `prefers-color-scheme` 切换 |
 | G2 | tokens.json 定义 space-*；globals.css 未逐项定义 --space-*，组件仍使用具名数值类 | §2.3 / §2.4 | 逐步替换为令牌驱动的工具类 |
 | G3 | ~~`animate-fade-in-up` / `animate-spin-slow` 已定义未消费~~ | §2.6 | **v2.3.10 已清理**：未消费的动画类与关键帧已删除，需要时按 §2.6 令牌重新定义并在页面消费 |
-| G4 | 成功/失败反馈、加载态、错误态、空状态、删除确认均未实现 | §4.2 | 明确列为规划，禁止写成既有能力 |
+| G4 | 成功/失败反馈、加载态、错误态、空状态、删除确认均未实现 | §4.2 | 展示页**有意不实现**（不承载业务操作），仅在桌面 GUI 内实现 |
 | G5 | ~~`table` / `code-block` 组件已提供但页面未使用~~ | §3.1 | **v2.3.10 已清理**：页面无引用，两组件随未使用资源一并删除 |
-| G6 | `lg` 侧栏、1200px 容器为历史设计，实际是 1024px 无侧栏 | §5 | 已按实现修正文档 |
-| G7 | Tabs 缺少完整 ARIA（`html lang` 已于 v2.3.3 随语言同步） | §6 | **已接受**：Tabs 属已弃用的参考界面遗留组件（见 `OPENSPEC.md` §2.3），不再投入修复 |
-| G8 | ~~清理按钮无 `onClick`，界面为纯展示~~ | §3.2 | **v2.0.0 已解决**：Go + Fyne 版实现真实清理（含二次确认）；Next.js 参考界面保持纯展示并已弃用 |
+| G6 | `lg` 侧栏、1200px 容器为历史设计，实际是 1152px 无侧栏 | §5 | 已按实现修正文档 |
+| G7 | Tabs 缺少完整 ARIA（`html lang` 已于 v2.3.3 随语言同步） | §6 | **已接受**：Tabs 组件保留待用、展示页未使用（见 `OPENSPEC.md` §2.3），不再投入修复 |
+| G8 | ~~清理按钮无 `onClick`，界面为纯展示~~ | §3.2 | **v2.0.0 已解决**：Go + Fyne 版实现真实清理（含二次确认）；Next.js 展示页保持纯展示 |
 | G9 | CLI `-h` 帮助固定英文（不随 `-lang` 切换），递归深度已统一为 3 层；`cmd/` 与 `internal/ui` 自动化测试覆盖 | §3.0 / §4.1 | **v2.3.12 S4/S5 已归档**（见 tasks-done 第十五节）；v2.3.14 修复执行期语言下拉禁用与进度误报；完整 GUI 交互仍按 [CONTRIBUTING.md §9.3](./CONTRIBUTING.md) 手动冒烟，决策见 `MAINTAINERS.md` M5 |
 
 > 本清单是「规范与实现一致」的核对表：修复任一项时，同步更新本文对应章节与本表，并在 `CHANGELOG.MD` 记录。
@@ -225,7 +220,7 @@ Go 版 GUI 位于 `internal/ui`，遵循本文 §2.1 配色与 §4 交互标准�
 
 ## 8. 变更同步约定
 
-- 新增 / 修改令牌：先改 `tokens.json` 与本文 §2，再改 `internal/ui` 的 Fyne 主题配色（`src/app/globals.css` 为已弃用参考界面遗留），最后跑 `go build ./...`。
+- 新增 / 修改令牌：先改 `tokens.json` 与本文 §2，再改 `internal/ui` 的 Fyne 主题配色（`src/app/globals.css` 为展示页样式源），最后跑 `go build ./...`。
 - 新增组件：更新 §3.1 表格并标注是否已接入页面；补语义化 `id`。
 - 修改布局或断点：同步 §5 表格。
 - 变更页脚版本 / build 编号格式：同步 `CONTRIBUTING.md` §8.2、`OPENSPEC.md` §4.6、本文 §3.0 / §3.2、`internal/buildinfo`、`next.config.ts` 与 `scripts/build.*`。

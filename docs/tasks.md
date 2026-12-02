@@ -1,9 +1,9 @@
 # Repo Manager 任务清单 (docs/tasks.md)
 
-> 最后更新：**2026-11-30**（N3 Windows 双窗口修复完成：发布包 exe 改为 GUI 子系统（`-H windowsgui`），启动只保留单个程序窗口；Release [v2.3.20](https://github.com/sutchan/RepoManager/releases/tag/v2.3.20) 已发布并抽样验证，归档至 [tasks-done.md 第二十一节](./tasks-done.md)；当前无进行中 / 待办任务，无待验证项）
+> 最后更新：**2026-12-02**（N4 展示页重构完成：`https://repo.appti.cn/` 由 mock 仪表盘改为正式产品展示页（三语 / 暗色 / 真实功能事实），已移除虚构扫描数据与违规「移除 lock 文件」建议；归档至 [tasks-done.md 第二十二节](./tasks-done.md)；当前无进行中 / 待办任务，无待验证项）
 > 登记记录：2026-11-25 依据 [ARCHITECTURE.md §7](./ARCHITECTURE.md) 快照登记 S1–S9；2026-11-26 依据同文 §7.4 补充评估登记 S10–S15，并新增「待验证技术细节」T1–T5。责任人默认为维护者（@sutchan）+ AI 协作会话，计划完成时间为明确日期；完成后归档至 [tasks-done.md](./tasks-done.md)。
 > 维护约定：已完成任务归档至 [tasks-done.md](./tasks-done.md)；本文件仅保留进行中 / 待办任务。
-> 全局版本唯一来源：`internal/buildinfo/version.go` 的 `Version`（当前 **2.3.20**）。
+> 全局版本唯一来源：`internal/buildinfo/version.go` 的 `Version`（当前 **2.3.21**）。
 > 本轮处理：2026-11-24 11:00 依据 `reports/code-review-2026-11-23.md` 的 12 项发现登记 A1–A10，逐项复核并完成其中 10 项；P2-1（繁中日志误报）与 P3-4（testify 分类无需改动）直接归档至 [tasks-done.md 第十节](./tasks-done.md)。
 > 收口记录：2026-11-24 11:20 全部 12 项审查发现处理完毕（10 项修复 + 2 项核验归档），A1–A10 归档至 [tasks-done.md 第十一节](./tasks-done.md)；该时点无未完成事项（**当前待办以下表为准**）。全量门禁（root-clean / gofmt / vet / test / build nogui / build ci / check:docs）实跑通过，`-race` 因本机无 gcc 纳入 CI 验证。
 > 核查记录：2026-11-24 11:33 按指令复核任务进度——无已完成任务需归档、无未完成任务需调整优先级 / 状态、无剩余任务可推进；本次仅同步时间戳并修正 `tasks-done.md` 头部时间戳漂移，任务状态维持不变。
@@ -29,11 +29,13 @@
 
 > 本轮记录（v2.3.19 / 2026-11-30）：登记并完成 N2——用户反馈 Release 构建的 Windows GUI 启动即异常（控制台被 `Fyne error: Translation failure` 三行组刷屏、窗口不出现）。根因双层：① `internal/ui/ui.go` `newLangSelect` 构造期 `SetSelected` 被 Fyne 无条件触发 `OnChanged` → `render()` 无限递归（主因）；② Fyne v2.8.2 内置 15 个 base 语种全缺 `(Select one)`/`(Parent)` 译键，go-i18n 对非 en 语言缺键必返 `MessageNotFoundErr` 致每次构造 Select 刷一条 LogError（次因）。修复：构造期「先 SetSelected 后挂 OnChanged」+ `active` 守卫；新增 `internal/ui/fyne_lang.go` 幂等补译 15 语种（刻意不注册 zh-Hant）。回归测试 5 个（含 zh-Hans 查键无报错）；测试计数同步 25 文件 / 78 函数。门禁全过，tag `v2.3.19` 发版 run `46373563372` 全绿（同 SHA 两条 ci run 全绿），Release [v2.3.19](https://github.com/sutchan/RepoManager/releases/tag/v2.3.19) 发布并抽样验证嵌套结构与 SHA256 一致，归档至 [tasks-done.md 第二十节](./tasks-done.md)。
 
+> 本轮记录（v2.3.21 / 2026-12-02）：登记并完成 N4——用户要求「优化项目展示页面 https://repo.appti.cn/」。核实线上站点不是 `landing/` 静态稿，而是仓库根 `src/` 的 Next.js 应用（Vercel 预渲染，`/assets/version.js` 返回 404 可证）；原页面为一屏 mock 仪表盘（4 条虚构仓库扫描结果、示意容量、与「锁文件必须入库」规范冲突的「移除 lock 文件」建议）。重构：删除 mock 数据与 `src/lib/data/repos.ts`，改为 Hero（三平台 / 三语 / 单二进制事实）、7 项功能卡（编号 = CLI 参数）+ 文档 CTA、安全与 `-dry-run` 预演、三步快速开始、技术栈、4 条 FAQ、版本页脚；区块拆入 `src/components/landing/*`（8 个组件，单文件 ≤200 行），结构元数据集中 `src/lib/data/showcase.ts`；三语文案拆为 `src/lib/i18n/dict.{zh,zh-hant,en}.ts`（各约 90 键），`i18n.ts` 只留 `Dict` 契约与聚合，`check:i18n` 增加类型键 ↔ 三字典键双向比对；语言选择写 `localStorage` 并同步 `html lang`，新增平滑滚动与 reduced-motion 降级。门禁：lint / type-check / build / check:i18n / check:docs / check:root-clean / check:asset-refs 全过（本机 `next start` + Chrome 无头截图核对桌面与窄屏版式）；bump v2.3.20→v2.3.21 全套展示位（CHANGELOG `[2.3.21]`、14 份文档标题、tokens、README、landing version.js 重生成），设计系统文档同步更正 `src/` 定位。推送 main 后由 Vercel 重新构建，线上核验见归档节。归档至 [tasks-done.md 第二十二节](./tasks-done.md)。
+
 ---
 
 ## 进行中 / 待办
 
-（2026-11-30：N3 已完成并归档至 [tasks-done.md 第二十一节](./tasks-done.md)，当前无进行中 / 待办任务。）
+（2026-12-02：N4 已完成并归档至 [tasks-done.md 第二十二节](./tasks-done.md)，当前无进行中 / 待办任务。）
 
 > 已知限制（`windows/arm64` 无交叉工具链、`linux/arm64` 缺 arm64 架构开发库）登记于 [MAINTAINERS.md §6](./MAINTAINERS.md)，不属待办。本机无 gcc，`go test -race` 已纳入 `ci.yml`（ubuntu runner）验证，不属待办。
 
@@ -47,7 +49,7 @@
 
 | 批次 | ID | 归档位置 | 迁移时间 |
 |------|----|----------|----------|
-| v2.3.20 | N3 | [tasks-done.md 第二十一节](./tasks-done.md) | 2026-11-30 |
+| v2.3.21 | N4 | [tasks-done.md 第二十二节](./tasks-done.md) | 2026-12-02 |
 | v2.3.19 | N2 | [tasks-done.md 第二十节](./tasks-done.md) | 2026-11-30 |
 | v2.3.18 | N1 | [tasks-done.md 第十九节](./tasks-done.md) | 2026-11-30 |
 | v2.3.17 | S9 / R1 / R2 / T3 | [tasks-done.md 第十八节](./tasks-done.md) | 2026-11-30 |

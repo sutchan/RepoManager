@@ -1,9 +1,17 @@
 # Repo Manager 已完成任务 (docs/tasks-done.md)
 
-> 最后更新：**2026-11-30**（新增第二十一节：N3 Windows 双窗口修复完成（Release v2.3.20 已发布）；与 [tasks.md](./tasks.md) 同步时间戳）
-> 本文件归档已完成的任务（来源：用户初始 8 项综合审查任务 + 后续 v1.2.3–v1.2.6 演进 + 本轮剩余任务 + v2.0.0 Go 迁移清单 + v2.3.1 文档体系重新规划 + v2.3.2 任务核查 + v2.3.5 审查复核 + v2.3.8 文档标准化 + v2.3.10 冗余清理 + v2.3.12 剩余任务收口 + v2.3.16 代码审查修复 + 2026-11-29 CI 实证与测试加固 + v2.3.17 任务清单收口与发布门禁实证 + v2.3.18 Release 归档嵌套目录 + v2.3.19 GUI 启动递归修复 + v2.3.20 Windows 双窗口修复）。
+> 最后更新：**2026-12-02**（新增第二十二节：N4 展示页重构完成——`repo.appti.cn` 去 mock、三语、真实功能事实；与 [tasks.md](./tasks.md) 同步时间戳）
+> 本文件归档已完成的任务（来源：用户初始 8 项综合审查任务 + 后续 v1.2.3–v1.2.6 演进 + 本轮剩余任务 + v2.0.0 Go 迁移清单 + v2.3.1 文档体系重新规划 + v2.3.2 任务核查 + v2.3.5 审查复核 + v2.3.8 文档标准化 + v2.3.10 冗余清理 + v2.3.12 剩余任务收口 + v2.3.16 代码审查修复 + 2026-11-29 CI 实证与测试加固 + v2.3.17 任务清单收口与发布门禁实证 + v2.3.18 Release 归档嵌套目录 + v2.3.19 GUI 启动递归修复 + v2.3.20 Windows 双窗口修复 + v2.3.21 展示页重构）。
 > 未完成事项只在 [tasks.md](./tasks.md) 维护。
-> 结构说明：最新批次（二十→十）按倒序置顶，随后为一～九历史批次；编号沿用归档批次，不按出现顺序排列。
+> 结构说明：最新批次（二十二→十）按倒序置顶，随后为一～九历史批次；编号沿用归档批次，不按出现顺序排列。
+
+## 二十二、产品展示页重构归档（2026-12-02）
+
+| ID | 任务 | 优先级 | 状态 | 结果 |
+|----|------|--------|------|------|
+| N4 | 重构 `https://repo.appti.cn/` 展示页：去 mock、三语、暗色版式、真实功能事实 | P1 | 已完成 | 用户指令（2026-12-02）：优化项目展示页面。核实线上站点为仓库根 `src/` 的 Next.js 16 应用（Vercel 预渲染；`/assets/version.js` 返回 404，证明不是 `landing/` 静态稿），原页面是一屏 mock 仪表盘：虚构 4 条仓库扫描结果（next-dashboard / vue-admin / react-portfolio / node-api）、示意容量（1.2GB / 860MB / 540MB）与「移除 lock 文件」建议（与锁文件必须入库的仓库规范冲突）。重构为正式产品展示页：Hero（三平台 / 三语 / 单二进制 / 7 项功能四条事实 + 终端预演示例）、7 项功能卡（编号 = CLI 参数，末行补文档 CTA 卡成 3×3 网格）、安全 4 条 + `-dry-run` 提示卡、三步快速开始（含 GUI / CLI 两卡）、技术栈 4 格、4 条 FAQ、版本页脚；区块拆入 `src/components/landing/{header,hero,features,safety,start,stack,faq,footer}.tsx`（单文件 ≤200 行），删除 `src/lib/data/repos.ts`，结构元数据集中 `src/lib/data/showcase.ts`（无虚构数字）。i18n 拆为 `src/lib/i18n/dict.{zh,zh-hant,en}.ts`（各约 90 键），`src/lib/i18n.ts` 只留 `Dict` 类型契约 / `SUPPORTED_LANGS` / `HTML_LANG` / 聚合；`scripts/i18n-parity.test.mjs` 增「`Dict` 类型键 ↔ 三字典顶层键」双向比对并保留 landing 两条断言。交互与可访问性：三语分段按钮（`aria-pressed` + `aria-label`）、`localStorage` 键 `repo-manager-lang` 记忆、`document.documentElement.lang` 同步、语义化 id 锚点、原生 `<details>` FAQ、`scroll-behavior` / `scroll-padding-top` / `prefers-reduced-motion` 降级；`layout.tsx` 补 `metadata` OG 与 `viewport.themeColor`。门禁：`npm run lint`（修复 React 19 `react-hooks/set-state-in-effect`：改为 `requestAnimationFrame` 延迟应用语言）、`type-check`、`build`（静态预渲染通过）、`check:i18n`（5 项）、`check:docs`（361 链接 0 失效）、`check:root-clean`、`check:asset-refs` 全过；本机 `next start` + Chrome 无头截图核对 1440px / 500px 版式（移动端仅 Chrome 最小窗宽限制，实际布局无横向溢出）。版本 bump v2.3.20→v2.3.21 全套展示位（`version.go`、`package.json` / `package-lock.json`、README 徽章与页脚、`docs/tokens.json`、14 份文档标题、`.github/SECURITY.md`、`landing/assets/version.js` 由 `npm run landing:version` 重生成、CHANGELOG `[2.3.21]`）；`DESIGN-SYSTEM.md` 更正 `src/` 定位（产品展示页而非「已弃用参考界面」）并重写 §3.1 / §3.2 / §4 / §5 / §6 / G4 / G6 / G7，`landing/README.md` 标注线上落点为 `src/` 应用 |
+
+> 来源：2026-12-02 用户直接指令（优化 `https://repo.appti.cn/` 项目展示页）。先核实托管来源与页面现状，再重构 + 门禁 + 版本同步 + 文档收口一次完成；发版后的线上核验结果见下条记录。
 
 ## 二十一、Windows 启动双窗口修复归档（2026-11-30）
 

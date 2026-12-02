@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [2.3.21] - 2026-12-02
+
+### Changed
+- **展示页重构** - `repo.appti.cn` 线上页面（`src/` Next.js 应用）替换原 mock 仪表盘：删除虚构的 4 条仓库扫描结果、容量统计与「移除 lock 文件」建议（与锁文件必须入库的仓库规范冲突），改为正式产品展示页——Hero（三平台 / 三语 / 单二进制事实）、7 项功能卡（编号 = CLI 参数）、安全与预演说明、三步快速开始、技术栈、4 条 FAQ 与版本页脚；界面按 `src/components/landing/*` 拆分为 8 个区块组件（单文件 ≤200 行），数据层 `src/lib/data/showcase.ts` 只保留语义 id、文案键与外链，删除 `src/lib/data/repos.ts`
+- **三语字典拆分** - 文案移入 `src/lib/i18n/dict.zh.ts` / `dict.zh-hant.ts` / `dict.en.ts`（扁平键，各约 90 条），`src/lib/i18n.ts` 只保留 `Dict` 类型契约、语言枚举与聚合；`scripts/i18n-parity.test.mjs` 新增「`Dict` 类型键 ↔ 三份字典顶层键」双向比对，保留 landing 两条断言
+- **可访问性与动效** - 语言切换改为 `aria-pressed` 分段按钮（简中 / 繁中 / EN），区块使用语义 id（`#hero` / `#features` / `#safety` / `#start` / `#stack` / `#faq` / `#site-footer`）供锚点导航；`globals.css` 补 `scroll-behavior: smooth`、`scroll-padding-top` 与 `prefers-reduced-motion` 降级；语言选择写入 `localStorage`（键 `repo-manager-lang`）并同步 `document.documentElement.lang`
+- **版本** - bump `2.3.20 → 2.3.21`，按 CONTRIBUTING §8.2 同步全部版本展示位（权威源 `version.go`、`package.json` / `package-lock.json`、徽章与页脚、tokens、14 份文档标题、SECURITY、落地页生成脚本）
+
+### Fixed
+- **React 19 门禁** - 恢复上次语言时在 effect 内同步 `setState` 触发 `react-hooks/set-state-in-effect`，改为 `requestAnimationFrame` 延迟应用，effect 内不再同步更新状态
+
+### Docs
+- **设计系统口径** - `docs/DESIGN-SYSTEM.md` 将 `src/` 从「已弃用的 v1.x 参考界面」更正为对外展示页载体，并注明展示数据来自 `src/lib/data/showcase.ts`（无 mock 扫描结果）
+- **落地页部署口径** - `landing/README.md` 标注线上站点由 `src/` 应用经 Vercel 构建部署，`landing/` 仅为历史静态稿
+
 ## [2.3.20] - 2026-11-30
 
 ### Fixed
