@@ -31,6 +31,8 @@
 
 > 本轮记录（v2.3.21 / 2026-12-02）：登记并完成 N4——用户要求「优化项目展示页面 https://repo.appti.cn/」。核实线上站点不是 `landing/` 静态稿，而是仓库根 `src/` 的 Next.js 应用（Vercel 预渲染，`/assets/version.js` 返回 404 可证）；原页面为一屏 mock 仪表盘（4 条虚构仓库扫描结果、示意容量、与「锁文件必须入库」规范冲突的「移除 lock 文件」建议）。重构：删除 mock 数据与 `src/lib/data/repos.ts`，改为 Hero（三平台 / 三语 / 单二进制事实）、7 项功能卡（编号 = CLI 参数）+ 文档 CTA、安全与 `-dry-run` 预演、三步快速开始、技术栈、4 条 FAQ、版本页脚；区块拆入 `src/components/landing/*`（8 个组件，单文件 ≤200 行），结构元数据集中 `src/lib/data/showcase.ts`；三语文案拆为 `src/lib/i18n/dict.{zh,zh-hant,en}.ts`（各约 90 键），`i18n.ts` 只留 `Dict` 契约与聚合，`check:i18n` 增加类型键 ↔ 三字典键双向比对；语言选择写 `localStorage` 并同步 `html lang`，新增平滑滚动与 reduced-motion 降级。门禁：lint / type-check / build / check:i18n / check:docs / check:root-clean / check:asset-refs 全过（本机 `next start` + Chrome 无头截图核对桌面与窄屏版式）；bump v2.3.20→v2.3.21 全套展示位（CHANGELOG `[2.3.21]`、14 份文档标题、tokens、README、landing version.js 重生成），设计系统文档同步更正 `src/` 定位。推送 main 后由 Vercel 重新构建，线上核验见归档节。归档至 [tasks-done.md 第二十二节](./tasks-done.md)。
 
+> 核查记录（2026-12-02 18:45）：按指令复核任务清单——本文件无「已完成未归档」条目（N1–N4 均已归档），无进行中 / 待办任务，无需调整优先级；发现并修正归档索引漏项（v2.3.20 / N3 行在上一轮替换时被覆盖），同时把 `tasks-done.md` 结构说明的「二十→十」更正为「二十二→十」。门禁复跑：`check:docs`（362 链接 0 失效）/ `check:root-clean` 通过；本轮无代码改动，不重新 bump 版本。
+
 ---
 
 ## 进行中 / 待办
@@ -50,6 +52,7 @@
 | 批次 | ID | 归档位置 | 迁移时间 |
 |------|----|----------|----------|
 | v2.3.21 | N4 | [tasks-done.md 第二十二节](./tasks-done.md) | 2026-12-02 |
+| v2.3.20 | N3 | [tasks-done.md 第二十一节](./tasks-done.md) | 2026-11-30 |
 | v2.3.19 | N2 | [tasks-done.md 第二十节](./tasks-done.md) | 2026-11-30 |
 | v2.3.18 | N1 | [tasks-done.md 第十九节](./tasks-done.md) | 2026-11-30 |
 | v2.3.17 | S9 / R1 / R2 / T3 | [tasks-done.md 第十八节](./tasks-done.md) | 2026-11-30 |

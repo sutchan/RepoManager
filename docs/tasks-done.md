@@ -136,16 +136,6 @@
 
 > 本节由 `docs/tasks.md`「本轮完成概览（v2.3.8）」迁入，保留原始 ID、描述、来源与归档上下文。
 
-## 十、v2.3.5 审查复核归档（2026-11-24 11:00）
-
-| ID | 任务 | 优先级 | 状态 | 结果 |
-|----|------|--------|------|------|
-| RV1 | 审查报告 P2-1「繁中执行日志降级为简体」复核 | 中 | 已完成（核验为误报） | `internal/i18n/hant.go` 已通过 `init()` 注册 `logDicts[Hant]`，繁中执行日志齐全；`i18n_test.go::TestHantDictAndAliases` 已断言。审查基准时只读 `log.go` 漏看注入，故为误报，无需改动 |
-| RV2 | 审查报告 P3-4「`go.mod` testify 依赖分类待核实」复核 | 低 | 已完成（核验无需改动） | 全仓 `.go` 文件零直接 `import "github.com/stretchr/testify"`，仅作传递依赖存在，`// indirect` 标注正确；`go mod tidy` 不会改变该判定 |
-| RV3 | 审查报告 P2-5「测试覆盖差距」治理决策背景 | 中 | 已完成（决策登记） | `MAINTAINERS.md` M5 与 `DESIGN-SYSTEM.md` G9 在 v2.3.5 已标「已接受」；本轮因 A1/A2 引入新错误处理与并发逻辑，将 M5 更新为「部分修复：核心逻辑已补自动化测试，完整 GUI 交互仍按 §9.3 冒烟」 |
-
-> 本节记录 2026-11-24 依据 `reports/code-review-2026-11-23.md` 复核后直接归档的项；其余 10 项见第十一节。
-
 ## 十一、v2.3.6 审查问题修复归档（2026-11-24 11:20）
 
 | ID | 任务 | 优先级 | 状态 | 结果 |
@@ -162,6 +152,16 @@
 | A10 | 版本 bump 与展示位同步 | 高 | 已完成 | 权威源 bump 至 2.3.6，按 §8.2 同步 `package.json` / `package-lock.json` / README 徽章与页脚 / `tokens.json` / 7 份规范文档标题 / `prototype/README.md` / `landing/README.md` / 被改代码文件头注释；`CHANGELOG.MD` 新增 `[2.3.6]`；校验脚本确认 0 处遗留旧版本 |
 
 > 本节按 2026-11-24 11:20 的代码实况归档；全量门禁（root-clean / gofmt / vet / test / build nogui / build ci / check:docs）全部通过。`docs/tasks.md` 已更新为无待办状态。
+
+## 十、v2.3.5 审查复核归档（2026-11-24 11:00）
+
+| ID | 任务 | 优先级 | 状态 | 结果 |
+|----|------|--------|------|------|
+| RV1 | 审查报告 P2-1「繁中执行日志降级为简体」复核 | 中 | 已完成（核验为误报） | `internal/i18n/hant.go` 已通过 `init()` 注册 `logDicts[Hant]`，繁中执行日志齐全；`i18n_test.go::TestHantDictAndAliases` 已断言。审查基准时只读 `log.go` 漏看注入，故为误报，无需改动 |
+| RV2 | 审查报告 P3-4「`go.mod` testify 依赖分类待核实」复核 | 低 | 已完成（核验无需改动） | 全仓 `.go` 文件零直接 `import "github.com/stretchr/testify"`，仅作传递依赖存在，`// indirect` 标注正确；`go mod tidy` 不会改变该判定 |
+| RV3 | 审查报告 P2-5「测试覆盖差距」治理决策背景 | 中 | 已完成（决策登记） | `MAINTAINERS.md` M5 与 `DESIGN-SYSTEM.md` G9 在 v2.3.5 已标「已接受」；本轮因 A1/A2 引入新错误处理与并发逻辑，将 M5 更新为「部分修复：核心逻辑已补自动化测试，完整 GUI 交互仍按 §9.3 冒烟」 |
+
+> 本节记录 2026-11-24 依据 `reports/code-review-2026-11-23.md` 复核后直接归档的项；其余 10 项见第十一节。
 
 ## 一、初始综合审查任务（用户首条指令）
 
