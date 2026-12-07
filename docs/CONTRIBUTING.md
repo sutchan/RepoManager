@@ -146,6 +146,8 @@ RepoManager/
 │   ├── TROUBLESHOOTING.md       # 使用与构建排障
 │   ├── MAINTAINERS.md           # 维护者手册（命名 / 仓库设置 / 发布 / 文档治理）
 │   ├── PRODUCTION-READINESS.md  # 八类非功能要求与发布前检查
+│   ├── SEO-GEO.md               # 仓库 SEO / GEO 方案与评估
+│   ├── wiki/                    # GitHub Wiki 源内容与发布说明
 │   ├── tokens.json              # 设计令牌
 │   ├── config.example.ini       # 运行配置示例模板（5 键）
 │   └── tasks.md / tasks-done.md # 任务单一来源与完成归档

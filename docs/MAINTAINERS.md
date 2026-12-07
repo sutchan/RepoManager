@@ -106,6 +106,7 @@ grep 'const Version' internal/buildinfo/version.go
 | 改质量 / 安全 / 性能 / 日志 / 部署门槛 | [PRODUCTION-READINESS.md](./PRODUCTION-READINESS.md)（八类非功能要求单一来源）+ 发布检查清单 |
 | 新增 / 完成任务 | [tasks.md](./tasks.md)（唯一未完成来源）/ [tasks-done.md](./tasks-done.md)（归档） |
 | 维护者信息 / 仓库设置 | 本文 |
+| 仓库 SEO / GEO / Release 页面 | [SEO-GEO.md](./SEO-GEO.md) + 本文 §2 + `CHANGELOG.MD` |
 | 版本 bump | [CONTRIBUTING.md §8.2](./CONTRIBUTING.md) 全部展示位 + `CHANGELOG.MD` 新小节 |
 
 **校验与写法**：

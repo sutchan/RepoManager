@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1280px; height: 640px; overflow: hidden; }
+  body {
+    background: #0a0a0b;
+    color: #ededed;
+    font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    position: relative;
+  }
+  .grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .glow {
+    position: absolute; width: 620px; height: 620px; right: -180px; top: -220px;
+    background: radial-gradient(circle, rgba(16,185,129,.22), transparent 62%);
+  }
+  .wrap { position: relative; padding: 58px 64px; height: 100%; display: flex; flex-direction: column; }
+  .top { display: flex; align-items: center; gap: 14px; }
+  .mark {
+    width: 42px; height: 42px; border-radius: 11px;
+    background: #10b981; color: #052e22;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 23px; letter-spacing: -1px;
+  }
+  .badge {
+    font-size: 14px; letter-spacing: .14em; text-transform: uppercase;
+    color: #86efac; border: 1px solid rgba(16,185,129,.35);
+    padding: 7px 11px; border-radius: 999px; background: rgba(16,185,129,.08);
+  }
+  .repo { margin-left: auto; font-size: 17px; color: #a1a1aa; }
+  h1 { margin-top: 44px; font-size: 94px; line-height: 1.02; letter-spacing: -3.5px; font-weight: 760; }
+  h1 span { color: #10b981; }
+  .tagline { margin-top: 18px; font-size: 34px; line-height: 1.25; font-weight: 600; color: #f4f4f5; }
+  .cn { margin-top: 12px; font-size: 21px; color: #a1a1aa; letter-spacing: .5px; }
+  .chips { margin-top: 30px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .chip {
+    font-size: 16px; color: #d4d4d8; padding: 8px 13px; border-radius: 8px;
+    border: 1px solid #27272a; background: #161618;
+  }
+  .chip.green { color: #86efac; border-color: rgba(16,185,129,.35); background: rgba(16,185,129,.08); }
+  .bottom {
+    margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between;
+    border-top: 1px solid #27272a; padding-top: 20px;
+  }
+  .bottom-left { font-size: 18px; color: #a1a1aa; }
+  .bottom-left b { color: #ededed; font-weight: 600; }
+  .bottom-right { font-size: 20px; color: #10b981; font-weight: 600; letter-spacing: .2px; }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+  <div class="glow"></div>
+  <div class="wrap">
+    <div class="top">
+      <div class="mark">RM</div>
+      <div class="badge">Open Source · MIT</div>
+      <div class="repo">github.com/sutchan/RepoManager</div>
+    </div>
+
+    <h1>Repo <span>Manager</span></h1>
+    <div class="tagline">Clean node_modules. Reclaim disk space.</div>
+    <div class="cn">跨平台前端项目清理与构建缓存管理工具</div>
+
+    <div class="chips">
+      <div class="chip green">node_modules</div>
+      <div class="chip">Next.js .next</div>
+      <div class="chip">Vite</div>
+      <div class="chip">Turborepo</div>
+      <div class="chip">Windows · macOS · Linux</div>
+    </div>
+
+    <div class="bottom">
+      <div class="bottom-left"><b>Go + Fyne</b> · GUI &amp; CLI · dry-run first</div>
+      <div class="bottom-right">repo.appti.cn</div>
+    </div>
+  </div>
+</body>
+</html>

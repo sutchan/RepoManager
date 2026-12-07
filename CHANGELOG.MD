@@ -22,6 +22,7 @@ All notable changes to this project will be documented in this file.
 - **`src/` 定位收口** - `OPENSPEC.md` §1 / §2.3 / §4.6 / §5.1–5.2、`CONTRIBUTING.md` §2.1 / §3.1 / §3.2 / §4.2 / §8.2、`ARCHITECTURE.md`、`docs/README.md`、`PRODUCTION-READINESS.md`、`INSTALL.md`、`MAINTAINERS.md` 统一把 `src/` 描述为**产品展示页（Vercel 部署）**，删除「已弃用参考界面 / mock 数据」表述；`prototype/README.md` 重写为现状说明
 - **测试计数** - 实算更新为 25 个 `*_test.go` / 81 个 `Test*` 函数（`-tags nogui` 73 个；`-tags ci` 8 个 GUI 组件测试）
 - **设计系统** - `DESIGN-SYSTEM.md` §3.2 同步新增 id、页脚改名与「页眉无版本号」约定；`ARCHITECTURE.md` S14 技术债标记为已由 `check:i18n` 覆盖
+- **仓库 SEO/GEO** - 新增 `docs/SEO-GEO.md`，记录仓库描述 / Topics / README / Release / Wiki 的优化与前后对比评估；README 补项目简介、工作原理、贡献与引用信息；生成 `docs/assets/social-preview.png`（2026-12-07 补录）
 
 ## [2.3.21] - 2026-12-02
 

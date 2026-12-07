@@ -15,19 +15,42 @@
 
 ---
 
+## 🧭 项目简介
+
+**Repo Manager 是一个跨平台的前端项目清理与空间管理工具**，使用 Go 编写，面向需要同时维护多个 Node.js / Next.js / React / Vue / Vite / Angular / Svelte 项目的开发者。它集中管理重复生成的 `node_modules`、Next.js `.next` 缓存、`dist` / `build` 产物与 Vite / Turborepo / Angular / Svelte 构建缓存，帮助回收磁盘空间，并提供桌面 GUI 与命令行两种操作方式。
+
+| 项目事实 | 说明 |
+|------|------|
+| 产品定位 | Node.js 前端项目清理、构建缓存管理与磁盘空间回收 |
+| 运行平台 | Windows / macOS / Linux |
+| 技术栈 | Go 1.25 + Fyne 桌面 GUI |
+| 使用方式 | 桌面 GUI、`1`–`7` 功能号 CLI、`-dry-run` 预演模式 |
+| 许可证 | MIT |
+| 权威文档 | [文档中心](./docs/README.md)、[功能规格](./docs/OPENSPEC.md)、[CLI 契约](./docs/CLI-REFERENCE.md) |
+
+**适合**：本机有多个前端仓库、`node_modules` 或 `.next` 占用大量空间、希望统一清理构建缓存、需要先预览再执行的开发者。
+
+**不适合**：只需要删除单个文件、需要云端托管清理服务，或不愿承担本地删除操作风险的用户。
+
+---
+
 ## 📑 目录
 
-- [它能做什么](#-它能做什么)
+- [项目简介](#-项目简介)
+- [核心功能](#-核心功能)
+- [工作原理](#-工作原理)
 - [安装与构建](#-安装与构建)
 - [快速上手](#-快速上手)
 - [功能详解](#-功能详解)
 - [配置与命令行](#-配置与命令行)
 - [常见问题](#-常见问题)
-- [注意事项与更多资源](#-注意事项与更多资源)
+- [贡献与社区](#-贡献与社区)
+- [项目信息与引用](#-项目信息与引用)
+- [注意事项](#-注意事项)
 
 ---
 
-## ✨ 它能做什么
+## ✨ 核心功能
 
 | 痛点 | Repo Manager 的做法 |
 |------|---------------------|
@@ -47,6 +70,16 @@
 - 📝 执行日志写入可执行文件同目录的 `repo-manager.log`
 
 > 删除操作不可逆。请先在隔离目录用 `-dry-run` 预演，确认后再执行。
+
+---
+
+## 🧩 工作原理
+
+1. **确定仓库根目录**：优先使用命令行位置路径，其次读取可执行文件同目录的 `config.ini` 中的 `REPO_ROOT`，最后回退到平台默认目录。
+2. **发现项目**：默认只扫描根目录的直接子目录；开启 `-recursive` 后按配置深度递归发现 monorepo 深层项目。
+3. **按功能执行**：功能 `1`–`7` 分别处理全局依赖、Node 配置、Next.js 缓存、全局依赖安装与多类构建缓存；删除目标来自固定白名单，不接受任意路径。
+4. **先预演再执行**：`-dry-run` 只输出计划操作，不修改文件或环境变量；功能 `1` / `6` / `7` 在真实执行前要求二次确认。
+5. **记录结果**：执行日志追加写入可执行文件同目录的 `repo-manager.log`，便于核对删除范围与失败原因。
 
 ---
 
@@ -210,24 +243,57 @@ A：加 `-dry-run` 或勾选 GUI「预演模式」；只输出计划操作，不
 **Q：日志在哪里？**
 A：可执行文件同目录的 `repo-manager.log`，追加写入并带时间戳；公开提交前请脱敏。
 
+**Q：Repo Manager 会删除源码或 Git 历史吗？**
+A：不会。功能只处理白名单内的依赖、缓存与构建产物；功能 6 会删除 `package-lock.json` / `yarn.lock` / `pnpm-lock.yaml` 等锁文件，执行前请先提交或备份。源码、`.git` 与未列入白名单的文件不会被删除。
+
+**Q：支持 Windows / macOS / Linux 吗？**
+A：支持三平台，发布包为对应平台的单文件可执行程序；Windows 提供桌面 GUI，macOS / Linux 使用同一套 GUI 与 CLI 功能。
+
+**Q：和手动 `rm -rf node_modules` 有什么区别？**
+A：Repo Manager 提供范围预览、二次确认、固定白名单、递归扫描与执行日志；功能 6 / 7 还能一次处理多类缓存，减少逐个项目手工删除的遗漏。
+
+**Q：只想清理 Next.js 缓存怎么办？**
+A：功能 3 禁用并替换 `.next` 缓存，功能 4 恢复；只想释放空间可直接用功能 6 或 7，并先加 `-dry-run` 查看范围。
+
 更多症状与按主题检索的 FAQ 索引见[排障手册 §0](./docs/TROUBLESHOOTING.md#0-常见问题快速索引)。
 
 ---
 
-## ⚠️ 注意事项与更多资源
+## 🤝 贡献与社区
+
+- [贡献指南](./docs/CONTRIBUTING.md)：开发规范、提交格式、门禁命令与审查清单
+- [行为准则](./.github/CODE_OF_CONDUCT.md)：社区交流与协作标准
+- [支持指南](./.github/SUPPORT.md) / [Issue 模板](https://github.com/sutchan/RepoManager/issues/new/choose)：提问与缺陷报告
+- [安全策略](./.github/SECURITY.md)：漏洞请走私密渠道，禁止公开提 Issue
+- [更新日志](./CHANGELOG.MD)：版本变更历史
+
+提交前请在仓库根目录执行 `npm run check:docs`、`npm run check:root-clean` 及[贡献指南 §2](./docs/CONTRIBUTING.md)列出的门禁命令。
+
+---
+
+## 📚 项目信息与引用
+
+| 字段 | 值 |
+|------|----|
+| 项目名 | Repo Manager（Go 模块 / 二进制名 `repo-manager`） |
+| 仓库 | https://github.com/sutchan/RepoManager |
+| 产品展示页 | https://repo.appti.cn |
+| 当前版本 | 2.3.22（以 `internal/buildinfo/version.go` 为准） |
+| 许可证 | MIT |
+| 文档中心 | [docs/README.md](./docs/README.md) |
+| SEO / GEO 记录 | [docs/SEO-GEO.md](./docs/SEO-GEO.md) |
+| 支持平台 | Windows / macOS / Linux |
+
+引用或摘要本项目时，建议使用以下描述：**Repo Manager 是一个跨平台 Node.js 前端项目清理工具，用于管理 `node_modules`、清理 Next.js / Vite / Turborepo 等构建缓存并回收磁盘空间，支持 GUI 与 CLI。**
+
+---
+
+## ⚠️ 注意事项
 
 1. 删除不可逆，执行前确认已备份；首次使用先用 `-dry-run`。
 2. 默认只扫描直接子目录，深层项目需显式开启递归。
 3. 功能 3 影响 Next.js 热更新，可在开发结束后用功能 4 恢复。
 4. 功能 1 前先运行功能 5；全局依赖路径变更需重开终端。
-
-**更多资源**
-
-- [文档中心](./docs/README.md)：全部规范文档与按角色阅读路径（开发 / 维护者资料在这里）
-- [功能规格](./docs/OPENSPEC.md)：7 项功能的完整行为契约
-- [支持指南](./.github/SUPPORT.md) / [Issue 模板](https://github.com/sutchan/RepoManager/issues/new/choose)：提问与报缺陷
-- [安全策略](./.github/SECURITY.md)：**发现漏洞请勿公开提 Issue**，按私密渠道报告
-- [更新日志](./CHANGELOG.MD)：版本变更历史
 
 ---
 

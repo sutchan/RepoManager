@@ -23,6 +23,7 @@
 | [docs/TROUBLESHOOTING.md](./TROUBLESHOOTING.md) | 使用与构建排障 | 症状 → 原因 → 处理；启动、配置、清理结果、依赖、门禁失败定位 | 功能规格、版本历史 |
 | [docs/MAINTAINERS.md](./MAINTAINERS.md) | 维护者手册 | 命名现状、GitHub About 设置、发布校验、文档治理、门禁与已知差距 | 功能介绍、规范正文 |
 | [docs/PRODUCTION-READINESS.md](./PRODUCTION-READINESS.md) | 生产就绪规范 | 八类非功能要求（代码 / 测试 / 安全 / 性能 / 日志 / 部署 / 版本 / 文档）的现状、目标与发布检查 | 功能行为、操作流程 |
+| [docs/SEO-GEO.md](./SEO-GEO.md) | 仓库 SEO / GEO 方案 | 仓库描述、Topics、README、Release、Wiki、社交预览的优化记录与评估方法 | 功能行为契约、版本历史明细 |
 | [docs/tasks.md](./tasks.md) / [tasks-done.md](./tasks-done.md) | 任务单一来源 / 归档 | 未完成与进行中任务 / 已完成任务归档 | 功能规格、流程规范 |
 | [CHANGELOG.MD](../CHANGELOG.MD) | 唯一版本历史 | 按版本倒序的变更明细 | 功能规格、规范正文 |
 | [landing/README.md](../landing/README.md) | 落地页目录说明 | Web 展示项目落地页的用途、边界、内容约定与门禁登记 | 规范正文、产品业务代码 |
@@ -104,6 +105,8 @@ RepoManager/
 │   ├── config.example.ini # 运行配置示例模板
 │   ├── tokens.json        # 设计令牌
 │   ├── PRODUCTION-READINESS.md  # 八类非功能要求与发布检查
+│   ├── SEO-GEO.md         # 仓库 SEO / GEO 方案与效果评估
+│   ├── wiki/              # GitHub Wiki 源内容（Home / Installation / CLI / FAQ）
 │   └── tasks.md / tasks-done.md  # 任务清单与完成归档
 ├── landing/                                    # 历史静态落地页：index.html + assets/（视觉参考与文案样本）+ README.md
 ├── prototype/README.md                         # 原型目录说明（无规范正文、无代码）
