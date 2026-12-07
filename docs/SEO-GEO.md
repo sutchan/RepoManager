@@ -121,7 +121,7 @@ README 从 239 行扩展到 304 行，H2 从 8 个增加到 12 个，FAQ 从 7 �
 | Topics | 9 | 20（GitHub 上限） | `GET /repos/.../topics` |
 | README H2 | 8 | 12 | `grep '^## ' README.MD` |
 | README FAQ | 7 | 11 | `grep '**Q：' README.MD` |
-| README 字符数 | 7,102 | 9,399 | `wc -m` / Node |
+| README 字符数 | 7,102 | 10,530 | `wc -m` / Node（LF 口径） |
 | 社区文件 | 已有 | 保持并显式链接 | 文件存在性 |
 | 最新 Release 说明 | 630 字符、纯变更日志 | 1,190 字符、用户向结构 | `GET /releases/latest` |
 | Wiki 页面 | 0（未初始化） | 内容已准备，待首次初始化 | `git ls-remote ...wiki.git` |
