@@ -48,13 +48,13 @@ Repo Manager 的检索意图集中在四类：
 ### 3.1 仓库名称、描述与 Topics
 
 - **仓库名保持不变**：`RepoManager` 已与产品名、二进制名、文档链接一致；改名会造成外链与克隆地址迁移，收益低于成本。关键词通过 Description、Topics 与 README 覆盖。
-- **Description 重写**（232 字符）：
+- **Description 重写**（240 字符）：
 
-  > 跨平台前端项目清理与空间管理工具：统一管理 node_modules、清理 Next.js .next / Vite / Turborepo / Angular / Svelte 缓存，释放磁盘空间。支持 Windows / macOS / Linux，Fyne GUI + CLI，内置 dry-run 与三语界面。Cross-platform Node.js project cleaner for node_modules and build caches.
+  > 跨平台前端项目清理与空间管理工具：统一管理 node_modules、清理 Next.js .next / Vite / Turborepo / Angular / Svelte 缓存，释放磁盘空间。支持 Windows / macOS / Linux，Fyne GUI + CLI，内置 dry-run 与三语界面。Cross-platform node_modules cleaner and build cache cleanup for Node.js projects.
 
 - **Homepage 修正**：`https://repo.appyti.cn` → `https://repo.appti.cn`。
 - **Topics 扩展到 20 个**（GitHub 上限）：
-  `nodejs`、`node-modules`、`npm`、`nextjs`、`nextjs-cache`、`vite`、`turborepo`、`monorepo`、`cleanup`、`disk-space`、`developer-tools`、`cli`、`gui`、`fyne`、`go`、`cross-platform`、`windows`、`macos`、`linux`、`automation`。
+  `nodejs`、`node-modules`、`node-modules-cleaner`、`npm`、`nextjs`、`nextjs-cache`、`vite`、`turborepo`、`monorepo`、`cleanup`、`disk-space`、`developer-tools`、`cli`、`gui`、`fyne`、`go`、`cross-platform`、`windows`、`macos`、`linux`。
 - 移除了低区分度标签 `project-tool` / `tool` / `maintenance`，保留 `cleanup`、`developer-tools` 等高意图标签。
 
 ### 3.2 README 结构与内容
@@ -115,7 +115,7 @@ README 从 239 行扩展到 304 行，H2 从 8 个增加到 12 个，FAQ 从 7 �
 
 | 指标 | 优化前 | 优化后（2026-12-07 23:41） | 验证方式 |
 |------|--------|---------------------------|----------|
-| Description 长度 | 约 54 字符 | 232 字符 | `GET /repos/sutchan/RepoManager` |
+| Description 长度 | 约 54 字符 | 240 字符 | `GET /repos/sutchan/RepoManager` |
 | Description 关键词 | 中文口语、缺英文 | `node_modules` / Next.js / Vite / Turborepo / cross-platform | 同上 |
 | Homepage | `repo.appyti.cn`（错误） | `repo.appti.cn`（正确） | 同上 |
 | Topics | 9 | 20（GitHub 上限） | `GET /repos/.../topics` |
