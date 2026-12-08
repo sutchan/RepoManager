@@ -1,6 +1,6 @@
 # Repo Manager 任务清单 (docs/tasks.md)
 
-> 最后更新：**2026-12-02**（N5 全仓审查完成：修复 `-h` 配置依赖、功能 5 GUI 目录校验、页眉版本号违规、锁文件文案冲突与配置末行粘连；补齐展示页 / 落地页语义化 id，统一 `src/` 文档定位；bump v2.3.22 并归档至 [tasks-done.md 第二十三节](./tasks-done.md)；当前无进行中 / 待办任务，无待验证项）
+> 最后更新：**2026-12-08**（全功能复查完成：修复 `.npmrc` / `.next` 数据边界、`NODE_PATH` 失败继续执行与 Windows 盘符根路径绕过；补 6 个数据安全回归测试，CLI 冒烟确认 7 项功能与参数契约正常；保持 v2.3.22（未发布版本）并归档至 [tasks-done.md 第二十四节](./tasks-done.md)）
 > 登记记录：2026-11-25 依据 [ARCHITECTURE.md §7](./ARCHITECTURE.md) 快照登记 S1–S9；2026-11-26 依据同文 §7.4 补充评估登记 S10–S15，并新增「待验证技术细节」T1–T5。责任人默认为维护者（@sutchan）+ AI 协作会话，计划完成时间为明确日期；完成后归档至 [tasks-done.md](./tasks-done.md)。
 > 维护约定：已完成任务归档至 [tasks-done.md](./tasks-done.md)；本文件仅保留进行中 / 待办任务。
 > 全局版本唯一来源：`internal/buildinfo/version.go` 的 `Version`（当前 **2.3.22**）。
@@ -35,11 +35,13 @@
 
 > 本轮记录（v2.3.22 / 2026-12-02）：登记并完成 N5——用户要求「审查代码 / 对齐规范 / 补语义化 id / 拆分超 200 行文件 / 测功能 / 更新文档 / bump 版本 / 提交推送」。审计发现并修复：① `-h` 先读配置、配置损坏时帮助不可用；② GUI 功能 5 仍强制校验 `REPO_ROOT`，与 CLI 口径不一致；③ 展示页页眉展示版本号，违反 `CONTRIBUTING §8.2`；④ 三语字典称「lock 文件不在清理范围」，与功能 6 实际删除锁文件冲突；⑤ `config.Save` 重写 INI 缺尾换行。优化：功能 1 的 Node 项目筛选由两轮 `Stat` 合并为一次。语义化 id：展示页补 `site-nav` / `nav-link-*` / `lang-btn-*` / `hero-badge` / `hero-fact-*` / `features-grid` / `features-title` / `safety-rule-*` / `stack-grid` / `faq-*-summary|answer` / `footer-link-*`，页脚统一 `app-footer`；落地页补 skip-link / 品牌 / 导航 / CTA / 受众卡 / 技术栈卡 / 更新条目 / 联系链接 id，语言偏好改为点击后才写 `localStorage`。源码实算 0 个超 200 行文件（最大 `landing/assets/dict.js` 196 行）。文档：`OPENSPEC` / `CONTRIBUTING` / `ARCHITECTURE` / `docs/README` / `PRODUCTION-READINESS` / `INSTALL` / `MAINTAINERS` / `DESIGN-SYSTEM` 统一 `src/` 为「产品展示页（Vercel）」，删除「已弃用参考界面 / mock」表述；`prototype/README.md` 重写；测试计数实算 25 文件 / 81 函数（nogui 73 + ci 8）。门禁全过（gofmt / vet / test nogui / test ci ui / build nogui+ci / lint / type-check / next build / check:i18n / check:docs 365 链接 / check:root-clean / check:asset-refs）；本机 `next start` 渲染核验 12 个关键 id 全部命中、页眉无版本号、桌面与 520px 截图版式正常；CLI 冒烟（`-version` / `-h` / `-json -dry-run 6` / 实跑 6 仅删锁文件与 `node_modules` / 非法功能号退出 1 / stdout 单 JSON）通过。归档至 [tasks-done.md 第二十三节](./tasks-done.md)。
 
+> 本轮记录（v2.3.22 / 2026-12-08）：登记并完成 N6——用户要求「审查项目所有功能是否正常」。审计发现并修复 6 处数据安全 / 路径边界缺陷：① 功能 1 无条件覆盖自定义 `.npmrc`，写入失败仍删 `node_modules`；② 功能 1 `NODE_PATH` 写入失败后继续改项目；③ 功能 2 删除所有子目录 `.npmrc`（含用户配置 / 非 Node 目录）；④ 功能 3 / 4 覆盖或删除用户自建 `.next` 普通文件；⑤ 功能 6 仍会删除用户自建 `.next` 普通文件；⑥ Windows 盘符根 `E:\` 被 `NormalizeRoot` 退化为当前目录，`-dry-run 6 E:\` 实际扫描当前仓库。修复：`.npmrc` 仅识别本工具 5 键配置、自定义配置与超大文件保留，写失败不删依赖且环境变量失败即终止；功能 2 仅处理 Node 项目且仅删本工具配置；功能 3 / 4 / 6 仅识别旧版 `"\n"` 或新占位内容的 `.next` 文件，用户文件与符号链接跳过；`NormalizeRoot` 保留盘符根语义并由 `ValidateRoot` 拒绝。`engine.go` 由 313 行拆为 `engine.go` / `npmrc.go` / `nodeconfig.go`，全部 Go 源码 ≤200 行。新增 `internal/engine/data_safety_test.go` 7 个回归测试，`platform_test.go` 补盘符根断言。门禁：gofmt（空）/ vet(nogui) / test(nogui 8 包) / test(ci ui) / build(nogui+ci) / lint / type-check / next build 全过；CLI 冒烟覆盖 `-version` / `-h` / `-dry-run 1·2·3·4·5·6·7` / 实际 3·4·6·7 / `-json` / 非法功能号 / 非交互确认 / 盘符根拒绝，`EXTRA_CLEAN_DIRS=../outside` 路径穿越探针未被删除。保持 v2.3.22（尚未发布，不另 bump）。归档至 [tasks-done.md 第二十四节](./tasks-done.md)。
+
 ---
 
 ## 进行中 / 待办
 
-（2026-12-02：N4 / N5 已完成并归档至 [tasks-done.md 第二十二 / 二十三节](./tasks-done.md)，当前无进行中 / 待办任务。）
+（2026-12-08：N6 已完成并归档至 [tasks-done.md 第二十四节](./tasks-done.md)，当前无进行中 / 待办任务。）
 
 > 已知限制（`windows/arm64` 无交叉工具链、`linux/arm64` 缺 arm64 架构开发库）登记于 [MAINTAINERS.md §6](./MAINTAINERS.md)，不属待办。本机无 gcc，`go test -race` 已纳入 `ci.yml`（ubuntu runner）验证，不属待办。
 
@@ -53,6 +55,7 @@
 
 | 批次 | ID | 归档位置 | 迁移时间 |
 |------|----|----------|----------|
+| v2.3.22 | N6 | [tasks-done.md 第二十四节](./tasks-done.md) | 2026-12-08 |
 | v2.3.22 | N5 | [tasks-done.md 第二十三节](./tasks-done.md) | 2026-12-02 |
 | v2.3.21 | N4 | [tasks-done.md 第二十二节](./tasks-done.md) | 2026-12-02 |
 | v2.3.20 | N3 | [tasks-done.md 第二十一节](./tasks-done.md) | 2026-11-30 |

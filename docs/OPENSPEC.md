@@ -108,9 +108,10 @@
 - **操作步骤**：
   1. 显示警告并要求二次确认（GUI 确认弹窗 / CLI 输入 `Y`；取消则**不执行任何删除**）。
   2. `npm root -g` 获取全局 npm 模块路径。
-  3. 调用 `internal/platform.SetUserEnv` 写入用户级 `NODE_PATH`（Windows `setx`；Unix 写 `~/.profile`）。
-  4. 为所有含 `package.json` 的项目根目录写入 `.npmrc`。
-  5. 删除这些项目现有的本地 `node_modules` 目录。
+  3. 调用 `internal/platform.SetUserEnv` 写入用户级 `NODE_PATH`（Windows `setx`；Unix 写 `~/.profile`）；写入失败立即终止，不再改任何项目。
+  4. 为所有含 `package.json` 的项目根目录写入 `.npmrc`；项目已有非本工具生成的 `.npmrc` 时跳过并保留其本地依赖。
+  5. 仅对 `.npmrc` 写入成功（或预演判定可写）的项目删除现有本地 `node_modules`；写入失败的项目保留依赖并计入局部失败。
+- **`.npmrc` 识别规则**：只把包含 `prefix=`、`cache=`、`tmp=`、`global=true`、`prefer-global=true` 五键、无其他自定义行，且 `prefix` 非空、`cache` 为 `prefix + /.npm-cache`、`tmp` 仍带引号的配置视为本工具生成；出现任意额外行、结构不一致或读取为超大文件（>64 KiB）一律按用户配置保留。
 - **`.npmrc` 实际生成内容**（5 行）：
   ```ini
   prefix=<全局模块路径>
@@ -124,15 +125,15 @@
 
 ### 3.2 功能 2：重置 Node 配置
 
-- **操作步骤**：调用 `internal/platform.RemoveUserEnv`（Windows 清空 `setx` 并删除 `HKCU\Environment` 注册表值；Unix 从 `~/.profile` 过滤 `export NODE_PATH=` 行）；删除所有项目根目录的 `.npmrc`。
-- **预期结果**：npm 恢复默认行为。
+- **操作步骤**：调用 `internal/platform.RemoveUserEnv`（Windows 清空 `setx` 并删除 `HKCU\Environment` 注册表值；Unix 从 `~/.profile` 过滤 `export NODE_PATH=` 行）；只删除 `platform.IsNodeProject` 目录中**本工具生成**的 `.npmrc`，用户自定义配置与非 Node 目录的 `.npmrc` 一律保留。
+- **预期结果**：npm 恢复默认行为，同时不破坏用户自己的 npm 配置。
 
 ### 3.3 功能 3：清理并禁用 .next 缓存
 
 - **操作步骤**：
   1. 遍历 `REPO_ROOT` 直接子目录，识别含 `next.config.js` **或** `next.config.ts` 的 Next.js 项目。
   2. `internal/platform.RemoveAll` 删除现有的 `.next` 缓存目录。
-  3. 写入一个同名的 `.next` **文件**，阻止 Next.js 再创建 `.next` 目录。
+  3. 写入一个同名的 `.next` **文件**，阻止 Next.js 再创建 `.next` 目录；若 `.next` 已是普通文件且不是本工具写入的占位文件（旧版内容 `"\n"` 或 `repo-manager: .next placeholder; run function 4 to restore\n"`），跳过而不覆盖用户文件。
   4. 设置隐藏属性（Windows：`attrib +h +s +r`；macOS：`chflags hidden`；Linux：点前缀 + 只读位），使该文件在文件管理器中默认不可见。
 - **预期结果**：节省磁盘空间，但会影响 Next.js 热更新速度。
 
@@ -141,7 +142,7 @@
 - **操作步骤**：
   1. 与功能 3 相同的项目识别规则。
   2. **先清除**隐藏/系统/只读属性（Windows：`attrib -h -s -r`；macOS：`chflags nohidden`；Linux：移除只读位）。
-  3. 删除该 `.next` 文件。
+  3. 删除该 `.next` 文件；仅删除本工具写入的占位文件，普通用户文件、符号链接或非占位内容一律跳过。
 - **实现要点**：必须先清除属性再删除，否则删除会静默失败（沿用 v1.2.3 修复的约束；v2.0.0 在 `internal/platform` 中按平台实现）。
 - **预期结果**：Next.js 下次构建时重新生成 `.next` 目录，恢复正常编译与热更新。
 
@@ -166,7 +167,7 @@
 
 - **前置**：显示警告并要求二次确认（GUI 确认弹窗 / CLI 输入 `Y`）。
 - **清理项**（每个 `REPO_ROOT` 直接子目录）：
-  - 目录：`node_modules`、`.next`、`.nuxt`、`dist`、`build`（v2.3.0 起可经 `EXTRA_CLEAN_DIRS` 追加自定义目录名，见 §5.3）
+  - 目录：`node_modules`、`.next`、`.nuxt`、`dist`、`build`（v2.3.0 起可经 `EXTRA_CLEAN_DIRS` 追加自定义目录名，见 §5.3）；`.next` 仅删除目录或本工具占位文件，用户自建普通文件跳过。
   - 文件：`package-lock.json`、`yarn.lock`、`pnpm-lock.yaml`
 - **预期结果**：释放磁盘空间。删除不可逆，恢复需重新 `npm install`。
 
@@ -324,7 +325,7 @@ SCAN_DEPTH=3
 - `RECURSIVE`：`true|1|yes`（大小写不敏感）启用递归扫描 monorepo 深层项目（深度默认 3 层（1–8 可配），见 §3.0 / §7.3 L3），默认 `false`；CLI `-recursive` 优先级更高。
 - `SCAN_DEPTH`（S6）：递归深度 1–8，非法值回落 3；CLI `-scan-depth` 优先级更高。
 - `EXTRA_CLEAN_DIRS`：逗号分隔的自定义清理目录，并入功能 6 / 7 白名单，**仅限项目目录内部匹配**；留空表示无自定义项。
-- **安全约束（v2.3.2 起，v2.3.14 加固）**：支持单级目录名与受限相对子路径（S3），逐段拒绝 `..`、绝对路径、盘符与 Windows 保留设备名；非法项由 `IsSafeCleanDirPath` 拒绝（三语警告后跳过）。删除前 `ResolveCleanTarget` 逐段拒绝符号链接并确认解析结果仍位于项目目录内，防止中间链接把 `RemoveAll` 导向项目外；不会删除 `REPO_ROOT` 顶层项，也不覆盖功能 6 / 7 既有白名单。
+- **安全约束（v2.3.2 起，v2.3.14 加固）**：支持单级目录名与受限相对子路径（S3），逐段拒绝 `..`、绝对路径、盘符与 Windows 保留设备名；非法项由 `IsSafeCleanDirPath` 在**配置解析阶段静默丢弃**（不进入 `Config`，也不会产生删除路径）；若调用方绕过配置直接构造 `Options.ExtraCleanDirs`，engine 会输出三语警告并跳过。删除前 `ResolveCleanTarget` 逐段拒绝符号链接并确认解析结果仍位于项目目录内，防止中间链接把 `RemoveAll` 导向项目外；不会删除 `REPO_ROOT` 顶层项，也不覆盖功能 6 / 7 既有白名单。
 
 **`lang.ini`**：首部 `LANG=` 记录当前语言选择；`[en]` / `[zh]` 两节保存中英文文案参考。Go 程序**不从该节读取文案**（文案在 `internal/i18n` 中定义），此文件为 v1.x 历史保留。`-lang` 参数不得覆盖本文件。
 
@@ -373,7 +374,7 @@ SCAN_DEPTH=3
 
 - 支持带空格的路径：目录枚举用 `os.ReadDir`，路径统一经 `path/filepath` 拼接，无命令行拼接注入风险。
 - 支持相对路径与绝对路径。
-- `platform.NormalizeRoot` 去除空白与末尾分隔符并转绝对路径。
+- `platform.NormalizeRoot` 去除空白与末尾分隔符并转绝对路径；Windows 盘符根（`E:` / `E:\` / `E:/`）保留为文件系统根语义，再由 `ValidateRoot` 拒绝，禁止退化为当前目录。
 
 ### 7.2 文件属性
 
@@ -443,8 +444,9 @@ npm run check:docs                          # 校验所有 Markdown 相对链接
 
 ### 9.3 覆盖范围说明
 
-- 当前共 **25 个 `*_test.go`**（其中 1 个为测试辅助文件 `internal/engine/testkit_test.go`）、**81 个 `Test*` 函数**（`-tags nogui` 73 个；`-tags ci` 另含 8 个 GUI 组件测试），覆盖 8 个包：`internal/buildinfo`（页脚格式）、`internal/config`（配置读写与新键）、`internal/engine`（功能 1～7、预演、递归、失败汇总与取消上下文）、`internal/i18n`（字典完整性）、`internal/logs`（日志落盘）、`internal/platform`（目录枚举、路径校验与哨兵错误）、`cmd/repo-manager`（参数优先级与 `-json` 契约）、`internal/ui`（有界日志缓冲、进度解析、语言选择、功能按钮与取消按钮、Fyne 补译键注册）。CI 以 `-tags nogui` 运行全部测试，并以 `-tags ci` 运行 GUI 组件测试。
+- 当前共 **26 个 `*_test.go`**（其中 1 个为测试辅助文件 `internal/engine/testkit_test.go`）、**86 个 `Test*` 函数**（`-tags nogui` 80 个；`-tags ci` 的 GUI 组件测试共 8 个），覆盖 8 个包：`internal/buildinfo`（页脚格式）、`internal/config`（配置读写与新键）、`internal/engine`（功能 1～7、预演、递归、失败汇总、取消上下文与数据安全边界）、`internal/i18n`（字典完整性）、`internal/logs`（日志落盘）、`internal/platform`（目录枚举、路径校验、盘符根与哨兵错误）、`cmd/repo-manager`（参数优先级与 `-json` 契约）、`internal/ui`（有界日志缓冲、进度解析、语言选择、功能按钮与取消按钮、Fyne 补译键注册）。CI 以 `-tags nogui` 运行全部测试，并以 `-tags ci` 运行 GUI 组件测试。
 - v2.3.14 回归补强：符号链接越界防护（根目录 / 自定义清理目录 / `.next` 占位）、功能 1 只删除 Node 项目依赖、预演不回写配置、递归深度日志、三语原始字典完整性与 `RECURSIVE` 大小写；数据按当前仓库实算，新增测试后须同步本段。
+- v2.3.22 回归补强：功能 1 保留自定义 `.npmrc` 且写入失败不删 `node_modules`、`NODE_PATH` 写入失败立即终止；功能 2 只删除本工具生成的 `.npmrc`；功能 3 / 4 / 6 保留用户自建 `.next` 文件；Windows 盘符根不再退化为当前目录。新增 `internal/engine/data_safety_test.go` 7 个测试。
 - `cmd/repo-manager` 与 `internal/ui` 的**入口纯逻辑与关键组件已覆盖**（见上），但完整 GUI 事件循环与对话框流程仍依赖 [§9.2](./CONTRIBUTING.md) 的手动冒烟清单；数据按当前仓库实算，新增测试后须同步本段。
 - 历史版本文档中的「功能 1～7 ✅ 通过」是当时的手工验证结论，不作为当前自动化覆盖证据。
 

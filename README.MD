@@ -152,12 +152,12 @@ go build -tags nogui -o repo-manager ./cmd/repo-manager
 
 | 编号 | 功能 | 作用与注意 |
 |------|------|-----------|
-| 1 | 启用全局 node_modules | 获取 `npm root -g`、设置 `NODE_PATH`、为项目生成 `.npmrc` 并清理本地 `node_modules`。**先运行功能 5 安装依赖**，否则项目会找不到模块。需二次确认 |
-| 2 | 重置 Node 配置 | 清除 `NODE_PATH` 与各项目 `.npmrc`，恢复 npm 默认行为 |
-| 3 | 禁用 `.next` 缓存 | 删除 `.next` 目录并创建隐藏只读的 `.next` 文件阻止重建；会影响 Next.js 热更新 |
-| 4 | 恢复 Next.js 缓存 | 删除该占位文件，恢复缓存与热更新 |
+| 1 | 启用全局 node_modules | 获取 `npm root -g`、设置 `NODE_PATH`、为项目生成 `.npmrc` 并清理本地 `node_modules`。**先运行功能 5 安装依赖**，否则项目会找不到模块。已有自定义 `.npmrc` 的项目会跳过并保留本地依赖；`NODE_PATH` 写入失败立即终止。需二次确认 |
+| 2 | 重置 Node 配置 | 清除 `NODE_PATH`，只删除本工具生成的 `.npmrc`；自定义配置与非 Node 目录保留 |
+| 3 | 禁用 `.next` 缓存 | 删除 `.next` 目录并创建隐藏只读的 `.next` 占位文件阻止重建；用户自建普通 `.next` 文件不覆盖；会影响 Next.js 热更新 |
+| 4 | 恢复 Next.js 缓存 | 仅删除本工具写入的占位文件，用户文件与符号链接跳过；恢复缓存与热更新 |
 | 5 | 安装常用全局依赖 | `react react-dom next`、`vue @vue/cli`、`axios express`、`pnpm yarn`、`cross-env dotenv nodemon pm2 rimraf mkdirp`；逐组检查退出码并汇总失败 |
-| 6 | 清理所有缓存 | `node_modules`、`.next`、`.nuxt`、`dist`、`build` 及 npm/yarn/pnpm 锁文件。需二次确认 |
+| 6 | 清理所有缓存 | `node_modules`、`.next`、`.nuxt`、`dist`、`build` 及 npm/yarn/pnpm 锁文件；`.next` 仅删除目录或本工具占位，用户自建普通文件保留。需二次确认 |
 | 7 | 清理 Vite / 构建缓存 | `.vite`、`.turbo`、`.nuxt`、`.angular`、`.svelte-kit`、`dist`、`build`、`coverage`、`.nyc_output` |
 
 > 默认只扫描仓库根目录的**直接子目录**；monorepo 深层项目需开启递归（见下节）。

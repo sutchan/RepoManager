@@ -1,4 +1,4 @@
-// internal/engine/whitelist.go v2.3.14
+// internal/engine/whitelist.go v2.3.22
 
 package engine
 
@@ -64,6 +64,10 @@ func cleanByWhitelist(p platform.Platform, repoRoot string, dirNames, fileNames 
 		}
 		if opts.DryRun {
 			for _, t := range targets {
+				if shouldSkipNextFile(t.name, t.path) {
+					log.Logf(d.NextPlaceholderSkip, t.path)
+					continue
+				}
 				if _, err := os.Stat(t.path); err == nil {
 					log.Logf(d.DryRunDelete, t.path)
 				}
@@ -78,6 +82,10 @@ func cleanByWhitelist(p platform.Platform, repoRoot string, dirNames, fileNames 
 		}
 		log.Logf(d.Cleaning, filepath.Base(project))
 		for _, t := range targets {
+			if shouldSkipNextFile(t.name, t.path) {
+				log.Logf(d.NextPlaceholderSkip, t.path)
+				continue
+			}
 			if _, err := os.Stat(t.path); err == nil {
 				if err := p.RemoveAll(t.path); err != nil {
 					log.Logf(d.RemoveNameErr, t.name, err)
@@ -95,4 +103,18 @@ func cleanByWhitelist(p platform.Platform, repoRoot string, dirNames, fileNames 
 		}
 	}
 	return failed.err(lang)
+}
+
+// shouldSkipNextFile 判断清理目标是否为用户自建的 .next 普通文件。
+// 功能 6 的目录白名单包含 .next，但只应删除本工具写入的占位文件；
+// 用户普通文件、符号链接与目录不在此处拦截（目录仍按缓存清理语义删除）。
+func shouldSkipNextFile(name, path string) bool {
+	if filepath.Base(name) != ".next" {
+		return false
+	}
+	info, err := os.Lstat(path)
+	if err != nil || !info.Mode().IsRegular() {
+		return false
+	}
+	return !isNextPlaceholder(path, info)
 }

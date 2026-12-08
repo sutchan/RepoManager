@@ -1,4 +1,4 @@
-// internal/platform/platform.go v2.3.14
+// internal/platform/platform.go v2.3.22
 
 // Package platform 收口全部操作系统差异（目录扫描、删除、隐藏属性、环境变量持久化）。
 // engine 只依赖本接口，禁止直接调用 OS 专属命令；新增平台仅需增加对应 build tag 实现。
@@ -130,6 +130,12 @@ func NormalizeRoot(root string) string {
 	root = strings.TrimSpace(root)
 	if root == "" {
 		return ""
+	}
+	// Windows 盘符根本身（E:\、E:/、E:）必须先保留，不能在去尾分隔符后
+	// 退化成盘符相对路径 E:，否则 filepath.Abs("E:") 会解析成当前目录。
+	if vol := filepath.VolumeName(root); vol != "" &&
+		(root == vol || root == vol+`\` || root == vol+`/`) {
+		return filepath.Clean(vol + string(filepath.Separator))
 	}
 	trimmed := strings.TrimRight(root, `\/`)
 	if trimmed == "" {

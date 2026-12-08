@@ -1,4 +1,4 @@
-// internal/platform/platform_test.go v2.3.12
+// internal/platform/platform_test.go v2.3.22
 
 package platform
 
@@ -49,6 +49,16 @@ func TestNormalizeRootFilesystemRoot(t *testing.T) {
 	}
 	if got := NormalizeRoot(""); got != "" {
 		t.Fatalf("空输入应保持为空，得到 %q", got)
+	}
+	// Windows 盘符根（如 E:\）不得因去尾分隔符退化为 E: 再解析成当前目录。
+	if vol := filepath.VolumeName(mustAbs(t)); vol != "" {
+		driveRoot := vol + string(filepath.Separator)
+		if got := NormalizeRoot(driveRoot); !IsFilesystemRoot(got) {
+			t.Fatalf("盘符根应保留根语义，得到 %q", got)
+		}
+		if err := ValidateRoot(driveRoot); err == nil {
+			t.Fatalf("盘符根不应通过仓库根校验: %s", driveRoot)
+		}
 	}
 }
 

@@ -7,14 +7,20 @@ All notable changes to this project will be documented in this file.
 ## [2.3.22] - 2026-12-02
 
 ### Fixed
-- **帮助不依赖配置** - `-h` 原先在读取 `config.ini` 之后才输出，配置损坏时连帮助都打不开；改为先输出帮助并返回，`-h` 在配置缺失或损坏时仍可用（`cmd/repo-manager/main.go`）
+- **功能 1 覆盖自定义 `.npmrc` 并误删依赖** - 原实现无条件重写项目 `.npmrc`，写入失败后仍继续删除 `node_modules`，项目可能同时失去本地依赖与可用配置；改为识别本工具生成的 5 键配置，已有自定义 `.npmrc` 时跳过并保留依赖，写入失败的项目不删除 `node_modules`（`internal/engine/engine.go`）
+- **功能 1 环境变量失败后继续改项目** - `SetUserEnv("NODE_PATH")` 失败原先只记警告，仍继续写 `.npmrc`、删依赖；改为立即终止并返回错误，避免项目失去依赖查找路径
+- **功能 2 误删用户 `.npmrc`** - 原实现删除 `REPO_ROOT` 下所有子目录的 `.npmrc`（含非 Node 目录与用户自定义配置）；改为只处理 Node 项目且只删除本工具生成的内容，自定义 / 非 Node 配置保留（`internal/engine/engine.go`）
+- **功能 3 / 4 覆盖或删除用户 `.next` 文件** - 普通 `.next` 文件原会被功能 3 直接覆盖、被功能 4 直接删除；新增强制识别（旧版 `"\n"` 或 `repo-manager: .next placeholder...`），非占位文件与符号链接一律跳过（`internal/engine/clean.go`）
+- **功能 6 删除用户 `.next` 文件** - 功能 6 的目录白名单原会整体删除 `.next`，用户自建普通文件也被销毁；改为与功能 3 / 4 同一识别口径，只删除本工具占位文件，用户文件跳过（`internal/engine/whitelist.go`）
+- **Windows 盘符根绕过** - `NormalizeRoot("E:\\")` 去尾分隔符后得到 `E:`，`filepath.Abs` 会解析成当前目录，导致 `-dry-run 6 E:\` 实际把当前仓库当成根目录；改为保留盘符根语义并由 `ValidateRoot` 拒绝（`internal/platform/platform.go`，新增回归断言）
 - **功能 5 目录校验口径** - GUI 执行功能 5（安装全局依赖）时仍强制校验 `REPO_ROOT`，目录不存在即被拦截，与 CLI「功能 5 不访问仓库目录」不一致；改为功能 5 跳过根目录校验，其余功能保持严格校验（`internal/ui/runner.go`，新增回归测试）
 - **页眉版本号违规** - 展示页 Header 展示 `vX.Y.Z` 徽章，违反 `CONTRIBUTING.md` §8.2「页眉不得出现版本号」；移除该徽章（改显 MIT），版本只在页脚 `app-footer` 展示
 - **锁文件文案错误** - 展示页三语字典称「lock 文件不在清理范围」，与功能 6 实际删除 `package-lock.json` / `yarn.lock` / `pnpm-lock.yaml` 冲突；安全卡与 FAQ 改为如实说明「功能 6 会删除 lock 文件，执行前先提交或备份」（zh / zh-Hant / en 三语同步）
 - **配置写入末行粘连** - `Save` 重写 INI 后不带结尾换行，后续追加键会与末行粘连；统一补尾换行并加测试断言
 
 ### Changed
-- **性能** - 功能 1 的 Node 项目筛选由两轮 `Stat` 改为一次筛选后复用，写入 `.npmrc` 与删除本地依赖作用域严格一致（`internal/engine/engine.go`）
+- **引擎模块拆分** - `internal/engine/engine.go` 由 313 行拆为 `engine.go`（公共定义）/ `npmrc.go`（`.npmrc` 识别与写入）/ `nodeconfig.go`（功能 1 / 2），全部 Go 源码文件 ≤200 行；行为与日志契约不变
+- **性能** - 功能 1 的 Node 项目筛选由两轮 `Stat` 改为一次筛选后复用，写入 `.npmrc` 与删除本地依赖作用域严格一致（`internal/engine/nodeconfig.go`）
 - **语义化 id** - 展示页补齐 `site-nav` / `nav-link-*` / `lang-btn-*` / `hero-badge` / `hero-fact-*` / `features-grid` / `safety-rule-*` / `stack-grid` / `faq-*-summary` / `footer-link-*` 等 id，页脚统一为 `app-footer`；`landing/` 历史稿补齐 skip-link、品牌、导航、CTA、卡片、更新条目与联系链接 id；landing 语言偏好改为仅在用户点击后写入 `localStorage`
 - **版本** - bump `2.3.21 → 2.3.22`，按 CONTRIBUTING §8.2 同步全部版本展示位（权威源 `version.go`、`package.json` / `package-lock.json`、徽章与页脚、tokens、14 份文档标题、SECURITY、落地页生成脚本）
 

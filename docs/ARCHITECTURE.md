@@ -178,13 +178,13 @@ flowchart LR
 所有清理目标只来自**枚举**，不接受任意路径：
 
 1. `EXTRA_CLEAN_DIRS` 解析时逐项过 `platform.IsSafeCleanDirPath`（`internal/platform/dirs.go`）：接受单级目录名或以 `/`、`\` 分隔的受限相对子路径；逐段拒绝空段 / 首尾空白 / `.` / `..` / 长度超过 255 / 盘符 / 绝对路径 / Windows 保留设备名（CON、PRN、AUX、NUL、COM1-9、LPT1-9）/ 控制字符，不合格项**直接丢弃**；
-2. 功能 6 / 7 执行时**二次校验**，仍不合格的输出 `[警告] 已忽略不安全的自定义清理目录名`；删除前 `ResolveCleanTarget` 逐段拒绝符号链接并确认解析结果仍在项目目录内，防止链接把删除导向项目外；
-3. `ValidateRoot`（`internal/platform/platform.go`）拒绝文件系统根、不存在路径、非目录及指向根的符号链接；
-4. 功能 1 的 `.npmrc` 写入与 `node_modules` 删除都只作用于 `platform.IsNodeProject` 识别的项目目录，避免误删 `REPO_ROOT` 下非 Node 目录的同名目录。
+2. 配置解析阶段已丢弃非法项；若调用方绕过配置直接构造 `Options.ExtraCleanDirs`，功能 6 / 7 执行时**二次校验**，不合格项输出 `[警告] 已忽略不安全的自定义清理目录名`；删除前 `ResolveCleanTarget` 逐段拒绝符号链接并确认解析结果仍在项目目录内，防止链接把删除导向项目外；
+3. `ValidateRoot`（`internal/platform/platform.go`）拒绝文件系统根、不存在路径、非目录及指向根的符号链接；`NormalizeRoot` 对 Windows 盘符根（`E:` / `E:\` / `E:/`）保留根语义后再交由 `ValidateRoot` 拒绝，避免 `filepath.Abs("E:")` 退化为当前目录；
+4. 功能 1 的 `.npmrc` 写入与 `node_modules` 删除都只作用于 `platform.IsNodeProject` 识别的项目目录，避免误删 `REPO_ROOT` 下非 Node 目录的同名目录；已有自定义 `.npmrc` 的项目跳过配置并保留依赖，`NODE_PATH` 写入失败时立即终止。
 
 ### 6.2 Next.js 缓存的「隐藏文件」机制（功能 3 → 4）
 
-功能 3 删除 `.next` 目录后写**同名空文件**并设隐藏属性（Windows `attrib +h +s +r`，macOS `chflags hidden` + `chmod 444`，Linux 点前缀天然隐藏），阻止 Next.js 重建；功能 4 处理该形态时**必须先清隐藏属性再删除**（`clean.go:58`），否则静默失败。
+功能 3 删除 `.next` 目录后写**同名占位文件**并设隐藏属性（Windows `attrib +h +s +r`，macOS `chflags hidden` + `chmod 444`，Linux 点前缀天然隐藏），阻止 Next.js 重建；占位内容为 `repo-manager: .next placeholder; run function 4 to restore\n`，并兼容旧版 `"\n"`。功能 4 处理该形态时**必须先清隐藏属性再删除**（`clean.go`），否则静默失败；若 `.next` 是用户自建普通文件或符号链接，功能 3 / 4 一律跳过，不覆盖、不删除。功能 6 的白名单同样只删除目录或本工具占位，用户普通 `.next` 文件保留（`whitelist.go`）。
 
 ### 6.3 项目目录枚举
 
