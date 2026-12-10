@@ -2,6 +2,7 @@
 
 > 本文记录 GitHub 仓库页面的搜索引擎优化（SEO）与生成式引擎优化（GEO）方案、已实施变更、优化前后对比及效果评估方法。
 > 适用对象：`https://github.com/sutchan/RepoManager`；产品展示页：`https://repo.appti.cn`。
+> **站点侧方案已独立**：`repo.appti.cn` 的页面清单、元信息、结构化数据与 `check:seo` 门禁见 [SEO-GEO-SITE.md](./SEO-GEO-SITE.md)，本文不再重复。
 
 ---
 

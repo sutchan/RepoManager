@@ -6,11 +6,15 @@ import { features, links } from "@/lib/data";
 
 export function Features({ t }: { t: Dict }) {
   return (
-    <section id="features" className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
+    <section
+      id="features"
+      aria-labelledby="features-title"
+      className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-16"
+    >
       <div className="max-w-2xl">
-        <p className="text-xs font-semibold tracking-[0.18em] text-primary uppercase">{t.featuresEyebrow}</p>
+        <p id="features-eyebrow" className="text-xs font-semibold tracking-[0.18em] text-primary uppercase">{t.featuresEyebrow}</p>
         <h2 id="features-title" className="mt-3 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{t.featuresTitle}</h2>
-        <p className="mt-3 text-sm leading-6 text-muted-foreground">{t.featuresLead}</p>
+        <p id="features-lead" className="mt-3 text-sm leading-6 text-muted-foreground">{t.featuresLead}</p>
       </div>
 
       <div id="features-grid" className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -21,12 +25,12 @@ export function Features({ t }: { t: Dict }) {
             className="group rounded-[12px] border border-border bg-card/60 p-5 transition-colors hover:border-primary/40 hover:bg-card"
           >
             <div className="flex items-start justify-between gap-3">
-              <h3 className="text-[15px] font-semibold text-foreground">{t[item.title]}</h3>
+              <h3 id={`${item.id}-title`} className="text-[15px] font-semibold text-foreground">{t[item.title]}</h3>
               <span className="font-mono text-[11px] text-muted-foreground transition-colors group-hover:text-primary">
                 {item.no}
               </span>
             </div>
-            <p className="mt-2 text-[13px] leading-6 text-muted-foreground">{t[item.desc]}</p>
+            <p id={`${item.id}-desc`} className="mt-2 text-[13px] leading-6 text-muted-foreground">{t[item.desc]}</p>
           </article>
         ))}
 

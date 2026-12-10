@@ -12,11 +12,15 @@ const ICONS: Record<string, typeof Package> = {
 
 export function Stack({ t }: { t: Dict }) {
   return (
-    <section id="stack" className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
+    <section
+      id="stack"
+      aria-labelledby="stack-title"
+      className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-16"
+    >
       <div className="max-w-2xl">
-        <p className="text-xs font-semibold tracking-[0.18em] text-primary uppercase">{t.stackEyebrow}</p>
+        <p id="stack-eyebrow" className="text-xs font-semibold tracking-[0.18em] text-primary uppercase">{t.stackEyebrow}</p>
         <h2 id="stack-title" className="mt-3 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{t.stackTitle}</h2>
-        <p className="mt-3 text-sm leading-6 text-muted-foreground">{t.stackLead}</p>
+        <p id="stack-lead" className="mt-3 text-sm leading-6 text-muted-foreground">{t.stackLead}</p>
       </div>
 
       <div id="stack-grid" className="mt-8 grid gap-px overflow-hidden rounded-[12px] border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
@@ -30,8 +34,8 @@ export function Stack({ t }: { t: Dict }) {
                   {item.label}
                 </span>
               </div>
-              <h3 className="mt-4 text-sm font-semibold text-foreground">{t[item.title]}</h3>
-              <p className="mt-1.5 text-[12.5px] leading-5 text-muted-foreground">{t[item.desc]}</p>
+              <h3 id={`${item.id}-title`} className="mt-4 text-sm font-semibold text-foreground">{t[item.title]}</h3>
+              <p id={`${item.id}-desc`} className="mt-1.5 text-[12.5px] leading-5 text-muted-foreground">{t[item.desc]}</p>
             </div>
           );
         })}

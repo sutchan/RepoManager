@@ -131,23 +131,38 @@ Go 版 GUI 位于 `internal/ui`，遵循本文 §2.1 配色与 §4 交互标准�
 
 > 所有基础组件透传 `...props`，因此可传入 `id`、`aria-*` 等属性（`CONTRIBUTING.md` §4.2 / §4.4）。
 
-### 3.2 业务页面 — `src/app/page.tsx`（产品展示页，v2.3.21 起）
+### 3.2 业务页面 — 产品展示站（v2.3.22 起）
 
-客户端组件（`"use client"` + `useState<Lang>`），三语实时切换；自上而下 8 个区块组件（`src/components/landing/*`，单文件 ≤200 行）。文案来自 `src/lib/i18n/`（`Dict` 键），结构元数据来自 `src/lib/data/showcase.ts`：
+站点两个页面：首页 `/` 与项目信息页 `/about`。首页拆为「服务端壳 + 客户端视图」——`src/app/page.tsx` 负责 `metadata` 与结构化数据，`src/components/landing/home-view.tsx` 负责三语实时切换；about 页为纯服务端静态页，语言固定简体中文。区块组件仍在 `src/components/landing/*`（单文件 ≤200 行），文案来自 `src/lib/i18n/`（`Dict` 键），结构元数据来自 `src/lib/data/showcase.ts`，SEO 常量与页面注册表来自 `src/lib/seo/site.ts`。
 
 | 区块 | 语义化 id | 内容 |
 |------|-----------|------|
 | 页面容器 | `site-root`、`main-content` | 暗色底，`max-w-6xl` 居中 |
-| 顶部导航 | `site-header`、`brand-link`、`site-nav`、`nav-link-features` / `nav-link-safety` / `nav-link-start` / `nav-link-stack` / `nav-link-faq`、`lang-btn-zh` / `lang-btn-zh-hant` / `lang-btn-en`、`header-github` | 品牌 + MIT 徽章 + 区块导航 + 三语分段按钮（`aria-pressed`，记忆键 `repo-manager-lang`）+ GitHub；**页眉不展示版本号**（`CONTRIBUTING.md` §8.2） |
+| 顶部导航 | `site-header`、`header-inner`、`brand-link`、`site-nav`、`nav-link-features` / `nav-link-safety` / `nav-link-start` / `nav-link-stack` / `nav-link-faq` / `nav-link-about`、`lang-switcher`、`lang-btn-zh` / `lang-btn-zh-hant` / `lang-btn-en`、`header-github` | 品牌 + MIT 徽章 + 区块导航 + 三语分段按钮（`aria-pressed`，记忆键 `repo-manager-lang`，按钮带 `lang` 属性）+ GitHub；**页眉不展示版本号**（`CONTRIBUTING.md` §8.2） |
 | Hero | `hero`、`hero-badge`、`hero-title`、`hero-desc`、`hero-cta-download`、`hero-cta-docs`、`hero-facts`（含 `hero-fact-1`…`hero-fact-4`）、`hero-terminal`（含 `hero-term-line-1`…）| 主张 + 下载 / 文档 CTA + 四条事实 + 终端预演示例（命令来自 `terminalLines`） |
-| 功能 | `features`、`features-title`、`features-grid`、`feature-global-deps` … `feature-vite-cache`、`feature-more`、`feature-more-link` | 7 项功能卡（编号 = CLI 参数）+ 文档 CTA 卡（末行占两列，补满 3×3 网格） |
-| 安全 | `safety`、`safety-title`、`safety-rules`（含 `safety-rule-1`…）、`safety-callout`、`safety-dryrun-cmd` | 4 条安全机制 + `-dry-run` 预演提示卡（页面唯一带底色 band） |
-| 快速开始 | `start`、`start-title`、`start-steps`、`step-download`、`step-target`、`step-run`、`gui-card`、`start-gui-download`、`cli-card`、`start-cli-cmd` | 三步流程 + GUI / CLI 两卡 |
-| 技术栈 | `stack`、`stack-title`、`stack-grid`、`stack-go`、`stack-fyne`、`stack-build-tags`、`stack-ci` | 4 格技术事实（Go / Fyne / build tag / CI） |
-| FAQ | `faq`、`faq-title`、`faq-list`、`faq-network` … `faq-scope`（各含 `-summary` / `-answer`） | 原生 `<details>` 折叠：左标题、右列表 |
-| 页脚 | `app-footer`、`footer-version`、`footer-nav`、`footer-link-docs` / `footer-link-changelog` / `footer-link-releases` / `footer-link-security` / `footer-link-github` | `vX.Y.Z · build yymmddhhmm`（`next.config.ts` 注入）+ 文档 / 更新日志 / Releases / 安全策略 / GitHub |
+| 功能 | `features`、`features-eyebrow`、`features-title`、`features-lead`、`features-grid`、`feature-global-deps` … `feature-vite-cache`（各含 `-title` / `-desc`）、`feature-more`、`feature-more-link` | 7 项功能卡（编号 = CLI 参数）+ 文档 CTA 卡（末行占两列，补满 3×3 网格） |
+| 安全 | `safety`、`safety-eyebrow`、`safety-title`、`safety-lead`、`safety-rules`（含 `safety-rule-1`…）、`safety-callout`、`safety-card-title`、`safety-card-desc`、`safety-dryrun-cmd` | 4 条安全机制 + `-dry-run` 预演提示卡（页面唯一带底色 band） |
+| 快速开始 | `start`、`start-eyebrow`、`start-title`、`start-lead`、`start-steps`、`step-download` / `step-target` / `step-run`（各含 `-title` / `-desc`）、`gui-card`（含 `gui-card-title` / `-desc`）、`start-gui-download`、`cli-card`（含 `cli-card-title` / `-desc`）、`start-cli-cmd` | 三步流程 + GUI / CLI 两卡 |
+| 技术栈 | `stack`、`stack-eyebrow`、`stack-title`、`stack-lead`、`stack-grid`、`stack-go` / `stack-fyne` / `stack-build-tags` / `stack-ci`（各含 `-title` / `-desc`）| 4 格技术事实（Go / Fyne / build tag / CI） |
+| FAQ | `faq`、`faq-eyebrow`、`faq-title`、`faq-list`、`faq-network` … `faq-scope`（各含 `-summary` / `-answer`） | 原生 `<details>` 折叠：左标题、右列表 |
+| 页脚 | `app-footer`、`footer-brand`、`footer-version`、`footer-note`、`footer-nav`、`footer-link-about` / `footer-link-docs` / `footer-link-changelog` / `footer-link-releases` / `footer-link-security` / `footer-link-github` | `vX.Y.Z · build yymmddhhmm`（`next.config.ts` 注入）+ 关于 / 文档 / 更新日志 / Releases / 安全策略 / GitHub |
 
-根布局 `layout.tsx`：`root-html` / `root-body` / `app-shell`；`metadata` 提供标题、描述与 OG 信息，`viewport` 设 `themeColor` 与 `colorScheme: dark`。
+页面分区一律使用 `<section id aria-labelledby>` 指向各自的 H2；卡片与说明文本带 `-title` / `-desc` id，便于调试与定位。
+
+**`/about`（项目信息页）**
+
+| 区块 | 语义化 id | 内容 |
+|------|-----------|------|
+| 页头 / 页脚 | 复用 `site-header` 与 `app-footer` | 页头不传语言回调时隐藏语言切换；导航自动改为 `/#features` 等跨页锚点 |
+| 面包屑 | `breadcrumb`、`breadcrumb-home` | 首页 → 关于，`aria-current="page"` 标当前页 |
+| 标题区 | `about-hero`、`about-title`、`about-lead` | H1 + 定义句（GEO 引用入口） |
+| 项目事实 | `about-facts`、`about-facts-title`、`about-facts-list`、`fact-name` … `fact-site`（各含 `-label` / `-value`） | `<dl>` 事实表：名称、命令、许可证、版本、平台、技术栈、分发、官网 |
+| 能力边界 | `about-scope`、`about-scope-title`、`about-scope-list` | 会删 lock 文件、功能 5 需联网、其余离线等边界 |
+| 版本与发布 | `about-version`、`about-version-title`、`about-version-desc`、`about-build` | 版本权威源、SemVer、CI 矩阵、当前构建号 |
+| 引用 | `about-cite`、`about-cite-title`、`about-cite-desc`、`about-cite-sentence`、`about-cite-bibtex` | 一句话引用 + BibTeX |
+| 相关链接 | `about-links`、`about-links-title`、`about-links-list`、`about-link-home` … `about-link-license` | 站内区块 + 文档 / CLI / 更新日志 / Releases / 安全 / 许可证 |
+
+根布局 `layout.tsx`：`root-html` / `root-body` / `app-shell`，并在 body 首位提供 `skip-to-content`（聚焦时可见）；`metadata` 统一提供 `metadataBase`、canonical、OG（1280×640）、Twitter 大卡、`robots` 与 `manifest`，页面级 `metadata` 只覆盖 title / description / keywords / canonical / og:url。站点 SEO / GEO 规则见 [SEO-GEO-SITE.md](./SEO-GEO-SITE.md)。
 
 ---
 

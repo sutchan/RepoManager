@@ -1,9 +1,19 @@
 # Repo Manager 已完成任务 (docs/tasks-done.md)
 
-> 最后更新：**2026-12-08**（新增第二十四节：N6 全功能复查完成——收紧 `.npmrc` / `.next` 数据边界、修复 `NODE_PATH` 失败继续执行与 Windows 盘符根绕过；补 6 个数据安全测试，保持 v2.3.22）
+> 最后更新：**2026-12-10**（新增第二十五节：N7 站点 SEO / GEO 优化——新增 `/about` 页、每页独立元信息、robots / sitemap / manifest / JSON-LD、`check:seo` 门禁与 CI 接入；保持 v2.3.22）
 > 本文件归档已完成的任务（来源：用户初始 8 项综合审查任务 + 后续 v1.2.3–v1.2.6 演进 + 本轮剩余任务 + v2.0.0 Go 迁移清单 + v2.3.1 文档体系重新规划 + v2.3.2 任务核查 + v2.3.5 审查复核 + v2.3.8 文档标准化 + v2.3.10 冗余清理 + v2.3.12 剩余任务收口 + v2.3.16 代码审查修复 + 2026-11-29 CI 实证与测试加固 + v2.3.17 任务清单收口与发布门禁实证 + v2.3.18 Release 归档嵌套目录 + v2.3.19 GUI 启动递归修复 + v2.3.20 Windows 双窗口修复 + v2.3.21 展示页重构 + v2.3.22 全仓审查与语义化 id 收口 + v2.3.22 全功能复查）。
 > 未完成事项只在 [tasks.md](./tasks.md) 维护。
-> 结构说明：最新批次（二十四→十）按倒序置顶，随后为一～九历史批次；编号沿用归档批次，不按出现顺序排列。
+> 结构说明：最新批次（二十五→十）按倒序置顶，随后为一～九历史批次；编号沿用归档批次，不按出现顺序排列。
+
+## 二十五、站点 SEO / GEO 优化归档（2026-12-10）
+
+| ID | 任务 | 优先级 | 状态 | 结果 |
+|----|------|--------|------|------|
+| N7 | 为站点所有页面制定并落地 SEO / GEO 方案（每页元信息、URL 与标题层级、内链、robots / sitemap / 结构化数据、GEO 内容规则、性能 / 移动端 / a11y、跨页关键词分工与校验机制） | P1 | 已完成 | 用户指令（2026-12-10）。基线核实：站点只有 `/` 一页；`layout.tsx` 仅有 title / description / keywords 与基础 OG，无 canonical、无 og:image、`twitter:card=summary`；无 `robots.txt` / `sitemap.xml` / `manifest` / JSON-LD；首页为 `"use client"`，无法导出页面级 `metadata`；无 skip link，正文区块缺少 `aria-labelledby`。落地：① `src/lib/seo/site.ts` 集中站点常量、`PAGES` 注册表（路径 / title / description / keywords / priority / changefreq）与 `absoluteUrl`，sitemap 与校验脚本共用同一来源；② `src/lib/seo/jsonld.ts` 提供 `WebSite` / `SoftwareApplication` / `FAQPage` / `BreadcrumbList` / `AboutPage` 构造器，首页与 about 的软件实体共用 `@id`；③ 首页拆为服务端 `src/app/page.tsx`（页面 metadata + 3 段 JSON-LD）+ 客户端 `src/components/landing/home-view.tsx`，交互逻辑不变；④ 新增 `/about` 静态服务端页（面包屑、`<dl>` 事实表、能力边界、版本权威源、一句话引用 + BibTeX、相关链接），数据在 `src/lib/seo/about.ts`；⑤ 新增 `robots.ts`（Allow / + Disallow `/_next/`、`/api/` + Sitemap + Host）、`sitemap.ts`（2 URL）、`manifest.ts`，OG 图 `public/og/repo-manager.png`（1280×640，118 KB，复用仓库社交预览资产）；⑥ `layout.tsx` 增加 `metadataBase`、canonical、OG / Twitter 大卡、`robots`（`max-image-preview:large`、`max-snippet:-1`）、manifest 与 `skip-to-content`；页面级 metadata 覆盖 title / description / keywords / canonical / og:url；⑦ `SiteHeader` 用 `usePathname` 支持二级页（跨页锚点、无 `onLangChange` 时隐藏语言切换、`aria-current`），各区块补 `aria-labelledby` 与 `*-eyebrow` / `*-lead` / 卡片 `-title` / `-desc` id，语言按钮补 `lang`；⑧ `next.config.ts` 增加 `poweredByHeader: false`、`compress`、`nosniff` / `Referrer-Policy` / `X-Frame-Options` / `Permissions-Policy` 与 OG 图一年强缓存；⑨ 新增 `scripts/check-seo.mjs` + `npm run check:seo`（title / description 唯一与长度、单一 H1、canonical、OG / Twitter、JSON-LD 可解析与必需类型、页内锚点、robots / sitemap / manifest / OG 图），CI `gate` 增加 lint → type-check → build → check:seo；⑩ 新增 `docs/SEO-GEO-SITE.md`（页面与关键词分工、URL 规则、H1–H6 映射、内链图、抓取与索引、hreflang 决策、结构化数据映射、GEO 写作规则、性能 / a11y 预算、校验项、前后对比、上线后验证与 GEO 复测问题），同步 `SEO-GEO.md` 交叉引用、`DESIGN-SYSTEM.md §3.2`、`docs/README.md` 与 CHANGELOG。门禁：lint（0 error）/ type-check / next build（`/`、`/about`、`/robots.txt`、`/sitemap.xml`、`/manifest.webmanifest` 全部静态预渲染）/ check:seo（2 页 + robots + sitemap + manifest + OG 全合规）/ check:docs / check:root-clean / check:i18n / check:asset-refs 全过。保持 v2.3.22（尚未发布，不另 bump）。 |
+
+> 来源：2026-12-10 用户直接指令（为应用所有页面制定全面 SEO 与 GEO 优化方案）。
+> 关键决策：三语文案仍在同一 URL 客户端切换，初始 HTML 只有简体中文，因此**不声明 hreflang**（否则会给引擎「三语同页」的错误信号），只在 `<html lang>` 与 JSON-LD `inLanguage` 如实描述；多语言 SEO 需后续改路由级语言，属独立改造。
+> 未纳入范围：`/features` 与 `/cli` 规划页（触发条件与关键词归属已写入 `docs/SEO-GEO-SITE.md` §2，未满足不建，避免薄内容与关键词自相残杀）；社交平台 OG 缓存刷新需上线后手动重抓。
 
 ## 二十四、全功能复查与数据安全边界归档（2026-12-08）
 

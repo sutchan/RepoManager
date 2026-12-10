@@ -24,6 +24,7 @@
 | [docs/MAINTAINERS.md](./MAINTAINERS.md) | 维护者手册 | 命名现状、GitHub About 设置、发布校验、文档治理、门禁与已知差距 | 功能介绍、规范正文 |
 | [docs/PRODUCTION-READINESS.md](./PRODUCTION-READINESS.md) | 生产就绪规范 | 八类非功能要求（代码 / 测试 / 安全 / 性能 / 日志 / 部署 / 版本 / 文档）的现状、目标与发布检查 | 功能行为、操作流程 |
 | [docs/SEO-GEO.md](./SEO-GEO.md) | 仓库 SEO / GEO 方案 | 仓库描述、Topics、README、Release、Wiki、社交预览的优化记录与评估方法 | 功能行为契约、版本历史明细 |
+| [docs/SEO-GEO-SITE.md](./SEO-GEO-SITE.md) | 站点 SEO / GEO 方案 | `repo.appti.cn` 页面清单、每页 title / description / 关键词、URL 与标题层级、内链图、robots / sitemap / 结构化数据、GEO 写作规则、性能与 a11y 预算、`check:seo` 校验与前后对比 | 仓库页面设置、功能行为契约 |
 | [docs/tasks.md](./tasks.md) / [tasks-done.md](./tasks-done.md) | 任务单一来源 / 归档 | 未完成与进行中任务 / 已完成任务归档 | 功能规格、流程规范 |
 | [CHANGELOG.MD](../CHANGELOG.MD) | 唯一版本历史 | 按版本倒序的变更明细 | 功能规格、规范正文 |
 | [landing/README.md](../landing/README.md) | 落地页目录说明 | Web 展示项目落地页的用途、边界、内容约定与门禁登记 | 规范正文、产品业务代码 |
@@ -72,6 +73,7 @@ GitHub 会自动识别仓库根、`docs/` 与 `.github/` 下的特定文件。�
 | 改 UI / 加组件 | [DESIGN-SYSTEM.md](./DESIGN-SYSTEM.md) §2 令牌 → §3 组件库 → §7 差距清单；令牌值见 [tokens.json](./tokens.json) |
 | 发版 / bump 版本 | [CONTRIBUTING.md](./CONTRIBUTING.md) §8 → [MAINTAINERS.md §3](./MAINTAINERS.md) → [CHANGELOG.MD](../CHANGELOG.MD) |
 | 维护仓库设置 / 查命名与已知差距 | [MAINTAINERS.md](./MAINTAINERS.md) §1 / §2 / §6 |
+| 改站点页面 / 调 SEO 与结构化数据 | [SEO-GEO-SITE.md](./SEO-GEO-SITE.md) → [DESIGN-SYSTEM.md](./DESIGN-SYSTEM.md) §3.2 → `npm run check:seo` |
 | 新增或归档任务 | [tasks.md](./tasks.md)（唯一未完成来源）→ [tasks-done.md](./tasks-done.md) |
 | 审查 PR | [.github/PULL_REQUEST_TEMPLATE.md](../.github/PULL_REQUEST_TEMPLATE.md) + [CONTRIBUTING.md](./CONTRIBUTING.md) §9.2 |
 | 报缺陷 / 提建议 | [SUPPORT.md](../.github/SUPPORT.md) → 用 [Issue 模板](https://github.com/sutchan/RepoManager/issues/new/choose) 提交 |

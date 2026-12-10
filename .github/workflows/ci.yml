@@ -1,4 +1,4 @@
-# .github/workflows/ci.yml v2.3.15
+# .github/workflows/ci.yml v2.3.22
 # 仓库级门禁（行为契约见 docs/CONTRIBUTING.md §8.4 / §9.1）：
 # check 跑全套静态 / 测试门禁；windows-smoke 在 Windows runner 验证平台层代码；
 # gui-build 在 Linux 验证默认标签的完整 Fyne GUI 编译。
@@ -82,6 +82,19 @@ jobs:
 
       - name: check:asset-refs (S18)
         run: npm run check:asset-refs
+
+      # 站点 SEO / GEO 门禁依赖构建产物：先 next build，再校验元信息与结构化数据。
+      - name: npm run lint
+        run: npm run lint
+
+      - name: npm run type-check
+        run: npm run type-check
+
+      - name: npm run build (Next.js)
+        run: npm run build
+
+      - name: check:seo
+        run: npm run check:seo
 
   # Windows 平台层此前只在发版时首次编译，PR 阶段无法发现问题
   windows-smoke:

@@ -1,75 +1,73 @@
 // src/app/page.tsx v2.3.22
-// 产品展示页编排（三语实时切换）：内容全部来自仓库事实，不展示虚构扫描结果。
-"use client";
+// 首页（服务端组件）：只负责 metadata、结构化数据与首屏编排；交互逻辑在 HomeView。
+import type { Metadata } from "next";
+import { HomeView } from "@/components/landing/home-view";
+import { JsonLd } from "@/components/seo/json-ld";
+import { i18n } from "@/lib/i18n";
+import { faqPageNode, softwareApplicationNode, websiteNode } from "@/lib/seo/jsonld";
+import { OG_IMAGE, absoluteUrl, pageSeo } from "@/lib/seo/site";
 
-import { useEffect, useState } from "react";
-import { HTML_LANG, SUPPORTED_LANGS, i18n, type Lang } from "@/lib/i18n";
-import { SiteHeader } from "@/components/landing/header";
-import { Hero } from "@/components/landing/hero";
-import { Features } from "@/components/landing/features";
-import { Safety } from "@/components/landing/safety";
-import { Start } from "@/components/landing/start";
-import { Stack } from "@/components/landing/stack";
-import { Faq } from "@/components/landing/faq";
-import { SiteFooter } from "@/components/landing/footer";
+const page = pageSeo("/");
+const t = i18n.zh;
+const VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? "0.0.0";
 
-const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? "0.0.0";
-const BUILD_ID = process.env.NEXT_PUBLIC_BUILD_ID ?? "dev";
-const STORAGE_KEY = "repo-manager-lang";
+const FEATURE_KEYS = ["f1t", "f2t", "f3t", "f4t", "f5t", "f6t", "f7t"] as const;
+const FAQ_KEYS = [
+  ["q1", "a1"],
+  ["q2", "a2"],
+  ["q3", "a3"],
+  ["q4", "a4"],
+] as const;
 
-function isLang(value: string | null): value is Lang {
-  return value !== null && (SUPPORTED_LANGS as string[]).includes(value);
-}
+export const metadata: Metadata = {
+  title: { absolute: page.title },
+  description: page.description,
+  keywords: page.keywords,
+  alternates: { canonical: absoluteUrl(page.path) },
+  openGraph: {
+    type: "website",
+    siteName: "Repo Manager",
+    locale: "zh_CN",
+    alternateLocale: ["zh_TW", "en_US"],
+    url: page.path,
+    title: page.title,
+    description: page.description,
+    images: [
+      {
+        url: OG_IMAGE.path,
+        width: OG_IMAGE.width,
+        height: OG_IMAGE.height,
+        alt: OG_IMAGE.alt,
+        type: "image/png",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: page.title,
+    description: page.description,
+    images: [{ url: OG_IMAGE.path, alt: OG_IMAGE.alt }],
+  },
+};
 
-function readStoredLang(): Lang | null {
-  try {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    return isLang(stored) ? stored : null;
-  } catch {
-    return null;
-  }
-}
-
-export default function Home() {
-  const [lang, setLang] = useState<Lang>("zh");
-
-  // 首次挂载恢复上次选择：推迟到下一帧，避免同步 setState 触发级联渲染。
-  useEffect(() => {
-    const stored = readStoredLang();
-    if (!stored) return;
-    const frame = window.requestAnimationFrame(() => setLang(stored));
-    return () => window.cancelAnimationFrame(frame);
-  }, []);
-
-  useEffect(() => {
-    document.documentElement.lang = HTML_LANG[lang];
-  }, [lang]);
-
-  const changeLang = (next: Lang) => {
-    setLang(next);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      /* 忽略写入失败，页面仍可切换 */
-    }
-  };
-
-  const t = i18n[lang];
-
+export default function HomePage() {
   return (
-    <div id="site-root" className="min-h-screen bg-background text-foreground">
-      <SiteHeader t={t} lang={lang} onLangChange={changeLang} />
-      <main id="main-content">
-        <Hero t={t} />
-        <Features t={t} />
-        <div className="border-y border-border/50 bg-card/20">
-          <Safety t={t} />
-        </div>
-        <Start t={t} />
-        <Stack t={t} />
-        <Faq t={t} />
-      </main>
-      <SiteFooter t={t} version={APP_VERSION} buildId={BUILD_ID} />
-    </div>
+    <>
+      <JsonLd id="ld-website" data={websiteNode()} />
+      <JsonLd
+        id="ld-software"
+        data={softwareApplicationNode(
+          VERSION,
+          FEATURE_KEYS.map((key) => t[key]),
+        )}
+      />
+      <JsonLd
+        id="ld-faq"
+        data={faqPageNode(
+          FAQ_KEYS.map(([question, answer]) => ({ question: t[question], answer: t[answer] })),
+        )}
+      />
+      <HomeView />
+    </>
   );
 }

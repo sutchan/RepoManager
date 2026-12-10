@@ -6,7 +6,15 @@ All notable changes to this project will be documented in this file.
 
 ## [2.3.22] - 2026-12-02
 
+### Added
+- **站点 SEO / GEO 技术层** - 展示站补齐可抓取与可引用能力：每页独立 `title` / `description` / `keywords` / canonical / OG（1280×640，`public/og/repo-manager.png`）/ Twitter 大卡；新增 `src/app/robots.ts`、`sitemap.ts`、`manifest.ts`；页面输出 JSON-LD（`WebSite`、`SoftwareApplication`、`FAQPage`、`AboutPage`、`BreadcrumbList`），`SoftwareApplication` 在首页与 about 共用同一 `@id`；`next.config.ts` 增加 `nosniff` / `Referrer-Policy` / `X-Frame-Options` / `Permissions-Policy` 与 OG 图一年强缓存，关闭 `X-Powered-By`（`src/lib/seo/site.ts`、`src/lib/seo/jsonld.ts`、`src/components/seo/json-ld.tsx`）
+- **`/about` 项目信息与引用页** - 新增静态服务端页面：`<dl>` 事实表（产品名 / 命令 / 许可证 / 版本 / 平台 / 技术栈 / 分发 / 官网）、能力边界、版本权威源与 CI 矩阵、一句话引用 + BibTeX、相关链接与面包屑；文案数据集中在 `src/lib/seo/about.ts`（`src/app/about/page.tsx`）
+- **`check:seo` 门禁** - 新增 `scripts/check-seo.mjs` 与 `npm run check:seo`：校验每页 title / description 唯一与长度、单一 H1、canonical、OG / Twitter、JSON-LD 可解析与必需类型、页内锚点可落位、robots / sitemap / manifest / OG 图齐全；CI `gate` job 增加 `lint` → `type-check` → `build` → `check:seo`
+
 ### Fixed
+- **首页品牌链接指向不存在的锚点** - `brand-link` 指向 `#top`，但页面没有该 id，点击无反应；在 `site-root` 内补 `#top` 锚点
+- **导航 `aria-label` 语义错误** - `site-nav` 原用「功能」作为导航名，改为「主导航 / Primary」
+- **语言按钮缺少语言标记** - 三个语言按钮补 `lang="zh-Hans" / "zh-Hant" / "en"`，屏幕阅读器按对应语言发音
 - **功能 1 覆盖自定义 `.npmrc` 并误删依赖** - 原实现无条件重写项目 `.npmrc`，写入失败后仍继续删除 `node_modules`，项目可能同时失去本地依赖与可用配置；改为识别本工具生成的 5 键配置，已有自定义 `.npmrc` 时跳过并保留依赖，写入失败的项目不删除 `node_modules`（`internal/engine/engine.go`）
 - **功能 1 环境变量失败后继续改项目** - `SetUserEnv("NODE_PATH")` 失败原先只记警告，仍继续写 `.npmrc`、删依赖；改为立即终止并返回错误，避免项目失去依赖查找路径
 - **功能 2 误删用户 `.npmrc`** - 原实现删除 `REPO_ROOT` 下所有子目录的 `.npmrc`（含非 Node 目录与用户自定义配置）；改为只处理 Node 项目且只删除本工具生成的内容，自定义 / 非 Node 配置保留（`internal/engine/engine.go`）
@@ -19,12 +27,19 @@ All notable changes to this project will be documented in this file.
 - **配置写入末行粘连** - `Save` 重写 INI 后不带结尾换行，后续追加键会与末行粘连；统一补尾换行并加测试断言
 
 ### Changed
+- **首页拆分服务端壳与客户端视图** - `src/app/page.tsx` 只保留 `metadata` 与 JSON-LD，三语切换逻辑移入 `src/components/landing/home-view.tsx`，使首页可以导出页面级元信息（客户端组件不允许导出 `metadata`）
+- **页头支持二级页** - `SiteHeader` 通过 `usePathname` 判断当前页：首页用 `#features`，二级页自动改为 `/#features`；不传 `onLangChange` 时隐藏语言切换；「关于」入口改为 `next/link`
+- **canonical 统一无尾斜杠** - 站点根 canonical / sitemap / JSON-LD 统一为 `https://repo.appti.cn`（Next 序列化 canonical 会去掉尾斜杠），三个来源保持一致
+- **语义 id 补齐** - 新增 `header-inner`、`lang-switcher`、`nav-link-about`、各区块 `*-eyebrow` / `*-lead`、功能 / 步骤 / 技术栈卡片 `-title` / `-desc`、`safety-card-*`、`gui-card-*` / `cli-card-*`、`footer-brand` / `footer-note` / `footer-link-about`，about 页全部区块与事实项带 id
+- **可访问性** - 根布局增加 `skip-to-content` 跳转链接（聚焦可见），`main` 加 `tabIndex={-1}` 作为跳转落点，各 `<section>` 增加 `aria-labelledby`，语言按钮补 `lang` 属性
 - **引擎模块拆分** - `internal/engine/engine.go` 由 313 行拆为 `engine.go`（公共定义）/ `npmrc.go`（`.npmrc` 识别与写入）/ `nodeconfig.go`（功能 1 / 2），全部 Go 源码文件 ≤200 行；行为与日志契约不变
 - **性能** - 功能 1 的 Node 项目筛选由两轮 `Stat` 改为一次筛选后复用，写入 `.npmrc` 与删除本地依赖作用域严格一致（`internal/engine/nodeconfig.go`）
 - **语义化 id** - 展示页补齐 `site-nav` / `nav-link-*` / `lang-btn-*` / `hero-badge` / `hero-fact-*` / `features-grid` / `safety-rule-*` / `stack-grid` / `faq-*-summary` / `footer-link-*` 等 id，页脚统一为 `app-footer`；`landing/` 历史稿补齐 skip-link、品牌、导航、CTA、卡片、更新条目与联系链接 id；landing 语言偏好改为仅在用户点击后写入 `localStorage`
 - **版本** - bump `2.3.21 → 2.3.22`，按 CONTRIBUTING §8.2 同步全部版本展示位（权威源 `version.go`、`package.json` / `package-lock.json`、徽章与页脚、tokens、14 份文档标题、SECURITY、落地页生成脚本）
 
 ### Docs
+- **站点 SEO / GEO 方案** - 新增 [docs/SEO-GEO-SITE.md](docs/SEO-GEO-SITE.md)：页面清单与关键词分工、URL 与 H1–H6 映射、内链图、robots / sitemap / canonical / hreflang 决策、结构化数据映射、GEO 写作规则、性能与 a11y 预算、`check:seo` 校验项、优化前后对比与上线后验证命令；[docs/SEO-GEO.md](docs/SEO-GEO.md) 增加交叉引用，明确仓库页与站点页各管一摊
+- **设计系统与文档索引** - `DESIGN-SYSTEM.md` §3.2 重写为「首页（服务端壳 + 客户端视图）+ about 页」并按实现补齐全部语义 id；`docs/README.md` 文档地图与角色阅读路径登记 `SEO-GEO-SITE.md`
 - **`src/` 定位收口** - `OPENSPEC.md` §1 / §2.3 / §4.6 / §5.1–5.2、`CONTRIBUTING.md` §2.1 / §3.1 / §3.2 / §4.2 / §8.2、`ARCHITECTURE.md`、`docs/README.md`、`PRODUCTION-READINESS.md`、`INSTALL.md`、`MAINTAINERS.md` 统一把 `src/` 描述为**产品展示页（Vercel 部署）**，删除「已弃用参考界面 / mock 数据」表述；`prototype/README.md` 重写为现状说明
 - **测试计数** - 实算更新为 25 个 `*_test.go` / 81 个 `Test*` 函数（`-tags nogui` 73 个；`-tags ci` 8 个 GUI 组件测试）
 - **设计系统** - `DESIGN-SYSTEM.md` §3.2 同步新增 id、页脚改名与「页眉无版本号」约定；`ARCHITECTURE.md` S14 技术债标记为已由 `check:i18n` 覆盖

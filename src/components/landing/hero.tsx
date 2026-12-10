@@ -8,7 +8,7 @@ const FACTS: ("fact1" | "fact2" | "fact3" | "fact4")[] = ["fact1", "fact2", "fac
 
 export function Hero({ t }: { t: Dict }) {
   return (
-    <section id="hero" className="relative overflow-hidden border-b border-border/60">
+    <section id="hero" aria-labelledby="hero-title" className="relative overflow-hidden border-b border-border/60">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-48 left-1/2 h-96 w-[52rem] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl"

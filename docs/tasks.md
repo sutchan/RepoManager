@@ -1,6 +1,6 @@
 # Repo Manager 任务清单 (docs/tasks.md)
 
-> 最后更新：**2026-12-08**（全功能复查完成：修复 `.npmrc` / `.next` 数据边界、`NODE_PATH` 失败继续执行与 Windows 盘符根路径绕过；补 6 个数据安全回归测试，CLI 冒烟确认 7 项功能与参数契约正常；保持 v2.3.22（未发布版本）并归档至 [tasks-done.md 第二十四节](./tasks-done.md)）
+> 最后更新：**2026-12-10**（站点 SEO / GEO 优化完成：新增 `/about` 页、每页独立元信息、robots / sitemap / manifest / JSON-LD、`check:seo` 门禁与 CI 接入；保持 v2.3.22（未发布版本）并归档至 [tasks-done.md 第二十五节](./tasks-done.md)）
 > 登记记录：2026-11-25 依据 [ARCHITECTURE.md §7](./ARCHITECTURE.md) 快照登记 S1–S9；2026-11-26 依据同文 §7.4 补充评估登记 S10–S15，并新增「待验证技术细节」T1–T5。责任人默认为维护者（@sutchan）+ AI 协作会话，计划完成时间为明确日期；完成后归档至 [tasks-done.md](./tasks-done.md)。
 > 维护约定：已完成任务归档至 [tasks-done.md](./tasks-done.md)；本文件仅保留进行中 / 待办任务。
 > 全局版本唯一来源：`internal/buildinfo/version.go` 的 `Version`（当前 **2.3.22**）。
@@ -37,11 +37,13 @@
 
 > 本轮记录（v2.3.22 / 2026-12-08）：登记并完成 N6——用户要求「审查项目所有功能是否正常」。审计发现并修复 6 处数据安全 / 路径边界缺陷：① 功能 1 无条件覆盖自定义 `.npmrc`，写入失败仍删 `node_modules`；② 功能 1 `NODE_PATH` 写入失败后继续改项目；③ 功能 2 删除所有子目录 `.npmrc`（含用户配置 / 非 Node 目录）；④ 功能 3 / 4 覆盖或删除用户自建 `.next` 普通文件；⑤ 功能 6 仍会删除用户自建 `.next` 普通文件；⑥ Windows 盘符根 `E:\` 被 `NormalizeRoot` 退化为当前目录，`-dry-run 6 E:\` 实际扫描当前仓库。修复：`.npmrc` 仅识别本工具 5 键配置、自定义配置与超大文件保留，写失败不删依赖且环境变量失败即终止；功能 2 仅处理 Node 项目且仅删本工具配置；功能 3 / 4 / 6 仅识别旧版 `"\n"` 或新占位内容的 `.next` 文件，用户文件与符号链接跳过；`NormalizeRoot` 保留盘符根语义并由 `ValidateRoot` 拒绝。`engine.go` 由 313 行拆为 `engine.go` / `npmrc.go` / `nodeconfig.go`，全部 Go 源码 ≤200 行。新增 `internal/engine/data_safety_test.go` 7 个回归测试，`platform_test.go` 补盘符根断言。门禁：gofmt（空）/ vet(nogui) / test(nogui 8 包) / test(ci ui) / build(nogui+ci) / lint / type-check / next build 全过；CLI 冒烟覆盖 `-version` / `-h` / `-dry-run 1·2·3·4·5·6·7` / 实际 3·4·6·7 / `-json` / 非法功能号 / 非交互确认 / 盘符根拒绝，`EXTRA_CLEAN_DIRS=../outside` 路径穿越探针未被删除。保持 v2.3.22（尚未发布，不另 bump）。归档至 [tasks-done.md 第二十四节](./tasks-done.md)。
 
+> 本轮记录（v2.3.22 / 2026-12-10）：登记并完成 N7——用户要求「为应用的所有页面制定全面 SEO / GEO 方案」。核实站点现状：仅 `/` 一页、`metadata` 只有 title / description / keywords、无 canonical / og:image / robots / sitemap / JSON-LD，且首页是 `"use client"` 无法导出页面级 metadata。落地：① 新增 `src/lib/seo/site.ts`（站点常量 + `PAGES` 注册表 + `absoluteUrl`）与 `src/lib/seo/jsonld.ts`（WebSite / SoftwareApplication / FAQPage / BreadcrumbList / AboutPage 构造器）；② 首页拆为服务端 `src/app/page.tsx`（metadata + 3 段 JSON-LD）+ 客户端 `src/components/landing/home-view.tsx`；③ 新增 `/about` 项目信息与引用页（事实表、能力边界、版本权威源、一句话引用 + BibTeX、面包屑、相关链接），文案数据在 `src/lib/seo/about.ts`；④ 新增 `robots.ts` / `sitemap.ts` / `manifest.ts`，OG 图 `public/og/repo-manager.png`（1280×640）；⑤ `layout.tsx` 补 `metadataBase`、canonical、OG / Twitter 大卡、robots、manifest 与 `skip-to-content`；⑥ 页头支持二级页（跨页锚点、无回调时隐藏语言切换），各区块补 `aria-labelledby` 与 `*-eyebrow` / `*-lead` / 卡片 `-title` / `-desc` id；⑦ 新增 `scripts/check-seo.mjs` + `npm run check:seo`，CI `gate` 增加 lint → type-check → build → check:seo；⑧ 新增 `docs/SEO-GEO-SITE.md` 并同步 `SEO-GEO.md` / `DESIGN-SYSTEM §3.2` / `docs/README` / CHANGELOG。门禁：lint / type-check / next build（`/`、`/about`、`/robots.txt`、`/sitemap.xml`、`/manifest.webmanifest` 全部静态预渲染）/ check:seo（2 页 + robots + sitemap + manifest + OG 全合规）/ check:docs / check:root-clean / check:i18n / check:asset-refs 全过。保持 v2.3.22（尚未发布，不另 bump）。归档至 [tasks-done.md 第二十五节](./tasks-done.md)。
+
 ---
 
 ## 进行中 / 待办
 
-（2026-12-08：N6 已完成并归档至 [tasks-done.md 第二十四节](./tasks-done.md)，当前无进行中 / 待办任务。）
+（2026-12-10：N7 已完成并归档至 [tasks-done.md 第二十五节](./tasks-done.md)，当前无进行中 / 待办任务。）
 
 > 已知限制（`windows/arm64` 无交叉工具链、`linux/arm64` 缺 arm64 架构开发库）登记于 [MAINTAINERS.md §6](./MAINTAINERS.md)，不属待办。本机无 gcc，`go test -race` 已纳入 `ci.yml`（ubuntu runner）验证，不属待办。
 
@@ -55,6 +57,7 @@
 
 | 批次 | ID | 归档位置 | 迁移时间 |
 |------|----|----------|----------|
+| v2.3.22 | N7 | [tasks-done.md 第二十五节](./tasks-done.md) | 2026-12-10 |
 | v2.3.22 | N6 | [tasks-done.md 第二十四节](./tasks-done.md) | 2026-12-08 |
 | v2.3.22 | N5 | [tasks-done.md 第二十三节](./tasks-done.md) | 2026-12-02 |
 | v2.3.21 | N4 | [tasks-done.md 第二十二节](./tasks-done.md) | 2026-12-02 |

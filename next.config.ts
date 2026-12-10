@@ -28,9 +28,31 @@ function makeBuildId(): string {
 }
 
 const nextConfig: NextConfig = {
+  // 关闭 X-Powered-By：减少指纹暴露，也少一个响应头字节。
+  poweredByHeader: false,
+  compress: true,
   env: {
     NEXT_PUBLIC_APP_VERSION: readAppVersion(),
     NEXT_PUBLIC_BUILD_ID: makeBuildId(),
+  },
+  // 安全与缓存响应头：静态展示页无用户输入，仍保持最小暴露面。
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+      {
+        // OG 图按构建产物指纹固定：一年强缓存，避免社交平台重复抓取。
+        source: "/og/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+    ];
   },
 };
 

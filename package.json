@@ -34,6 +34,7 @@
     "lint": "eslint",
     "type-check": "tsc --noEmit",
     "check:docs": "node scripts/check-doc-links.mjs",
+    "check:seo": "node scripts/check-seo.mjs",
     "check:root-clean": "node scripts/check-root-clean.mjs",
     "check:asset-refs": "node scripts/check-asset-refs.mjs",
     "check:i18n": "node --test scripts/i18n-parity.test.mjs",

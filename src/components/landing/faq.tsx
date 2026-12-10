@@ -5,10 +5,14 @@ import { faq } from "@/lib/data";
 
 export function Faq({ t }: { t: Dict }) {
   return (
-    <section id="faq" className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
+    <section
+      id="faq"
+      aria-labelledby="faq-title"
+      className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-16"
+    >
       <div className="grid gap-8 lg:grid-cols-[0.9fr_1.4fr] lg:gap-12">
         <div className="max-w-md">
-          <p className="text-xs font-semibold tracking-[0.18em] text-primary uppercase">{t.faqEyebrow}</p>
+          <p id="faq-eyebrow" className="text-xs font-semibold tracking-[0.18em] text-primary uppercase">{t.faqEyebrow}</p>
           <h2 id="faq-title" className="mt-3 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">{t.faqTitle}</h2>
         </div>
 
