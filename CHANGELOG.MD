@@ -4,6 +4,28 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [2.3.23] - 2026-12-16
+
+### Added
+- **`check:version` 门禁** - 新增 `scripts/version.mjs`（展示位规则表在 `scripts/version-targets.mjs`）：从唯一权威源 `internal/buildinfo/version.go` 的 `Version` 读取版本，校验 29 处全局展示位（`package.json` / `package-lock.json` 顶层与 `packages[""]`、README 徽章 / 版本表 / 页脚、`docs/tokens.json`、`docs/tasks.md` 当前版本、`docs/INSTALL.md` 版本自检示例、`.github/SECURITY.md` 支持版本、`landing/assets/version.js`、以及 `docs/*.md`、`landing/README.md`、`prototype/README.md`、`.github/*.md` 的标题版本）；任一展示位匹配不到规则时判为「规则失效」并以退出码 1 阻断，避免静默漏检
+- **`version:sync` 一键写回** - 同一脚本的 `sync` 子命令把权威版本写回全部展示位：文本展示位按「只捕获版本号本身」的正则就地替换（不重排其他文本），JSON 走结构化读写（`package-lock.json` 仅两行版本字段变化）；bump 不再需要逐文件手工改
+- **CI 接入版本与三语门禁** - `ci.yml` 的 `gate` job 在 `check:root-clean` 之后新增 `check:version`，在 `check:docs` 之后新增 `check:i18n`（此前脚本已存在但未进 CI，与文档「文案漂移在 CI 阶段被拦截」的表述不符）
+
+### Fixed
+- **文档版本漂移** - `docs/INSTALL.md` 的版本自检示例仍写着 `v2.3.17`（实际已到 2.3.22），`.github/CODE_OF_CONDUCT.md` 与 `.github/SUPPORT.md` 标题版本仍停留在 `v2.2.0`；由 `version:sync` 统一对齐权威版本
+- **文档远程地址漂移** - `docs/README.md` §1.2、`docs/CONTRIBUTING.md` §3 规则 8 与 §7.2、`docs/MAINTAINERS.md` §1、`landing/README.md` §2 仍称本地远程为 `sutchan/RepoCleaner.git`，实况已是 `sutchan/RepoManager.git`（`git remote -v` 实查，2026-12-16）；同步修正并刷新实查日期
+- **CLI 失败路径未关闭日志句柄** - `runCLI` 在 `engine.Run` 返回错误时直接 `os.Exit(1)`，`defer fileLog.Close()` 不会执行，日志文件句柄遗留到进程退出时才释放；改为退出前显式 `Close()`（`Close` 幂等，正常返回路径行为不变）
+
+### Changed
+- **版本管理收敛为两层模型** - `docs/CONTRIBUTING.md` §8.2 重写：全局展示位（必须恒等权威版本，机器校验）与文件自版本（源码头注释 / CHANGELOG 历史 / tasks-done 历史，不校验）分层，bump 流程固定为「改 `Version` → `version:sync` → `check:version` → 写 CHANGELOG」
+- **门禁清单与 CI 对齐** - `docs/CONTRIBUTING.md` §2 补齐 `check:version` / `check:i18n` / `lint` / `type-check` / `build` / `check:seo`，并删除「这些命令不属于核心门禁」的过时表述；§6.3 与 §9.2 去掉会随清单变化的「13 步」硬计数；§3 目录结构补 `check-seo.mjs` / `version.mjs` / `i18n-parity.test.mjs`
+- **版本** - bump `2.3.22 → 2.3.23`（patch：缺陷修复与工程门禁增强，无功能行为变更）
+
+### Docs
+- `docs/CONTRIBUTING.md` §2 / §3 / §6.3 / §8.2 / §9.2、`docs/README.md` §1.2 / §2、`docs/MAINTAINERS.md` §1、`landing/README.md` §2 同步；`docs/tasks.md` 与 `docs/tasks-done.md` 归档本轮审查
+
+---
+
 ## [2.3.22] - 2026-12-02
 
 ### Added

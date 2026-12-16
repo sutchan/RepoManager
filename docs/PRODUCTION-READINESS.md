@@ -1,4 +1,4 @@
-# Repo Manager 生产就绪规范 (Production Readiness) v2.3.22
+# Repo Manager 生产就绪规范 (Production Readiness) v2.3.23
 
 > **定位**：定义产品达到「可投入生产环境」所需的质量门槛与验收口径，是八类非功能要求的**单一来源**。
 > **权威关系**：本文说「要达到什么程度」；[`CONTRIBUTING.md`](./CONTRIBUTING.md) 说「怎么开发与评审」；[`MAINTAINERS.md`](./MAINTAINERS.md) 说「怎么发布与维护」；[`OPENSPEC.md`](./OPENSPEC.md) 是功能行为契约。
@@ -68,7 +68,7 @@
 - 无权限控制规范：程序安装到只读目录（如 Program Files）时 `config.ini` / 日志写入失败的降级行为只见于历史审计产物，未进规范。
 
 ### 3.3 目标与检查清单
-- ✅ `.github/SECURITY.md` 版本与描述已同步（v2.3.11 核实）：头版本 `v2.3.11`、支持版本表「最新 `2.3.x`」、产品描述未出现双语措辞；原「立即修」项已关闭。
+- ✅ `.github/SECURITY.md` 版本与描述已同步，且自 v2.3.23 起由 `check:version` 强制校验：标题版本 == 权威源、支持版本表「最新 `2.3.x`」随 bump 自动同步；原「立即修」项已关闭。
 - `[待实现]` 新增 `.github/dependabot.yml`（gomod / npm / github-actions 三类生态，每周检查）；新增 `govulncheck ./...` 与 `npm audit --omit=dev` 到 CI（高危即阻断）。
 - `[待实现]` 发版时生成 SBOM（如 `syft` / `go version -m` 输出），归档到 `reports/`，不随 Release 上传。
 - **敏感信息分级（立即生效）**：密钥 / Token / 凭据（禁止入库，禁止写日志）；本机路径 / 仓库名（可写本地 `config.ini` 与日志，公开提交前必须脱敏）；功能统计（仅计数，不含项目名称）。
@@ -149,18 +149,19 @@
 ## 7. 版本管理与变更记录
 
 ### 7.1 已具备
-- SemVer + `internal/buildinfo/version.go` 单一权威源；`CONTRIBUTING.md` §8.2 列出 10 类展示位；§8.1 要求任何改动至少 bump 一次 patch。
+- SemVer + `internal/buildinfo/version.go` 单一权威源；`CONTRIBUTING.md` §8.2 把版本信息分为「全局展示位（必须恒等权威版本，机器校验）」与「文件自版本（不校验）」两层；§8.1 要求任何改动至少 bump 一次 patch。
+- `npm run check:version`（`scripts/version.mjs`）机器校验 29 处全局展示位，`npm run version:sync` 一键写回；CI `gate` 已接入，任何一处漂移即失败（v2.3.23 起）。
 - `CHANGELOG.MD` 按版本倒序、分组（Added / Changed / Fixed / Docs / Security 等）记录，发布前校验 tag 与小节存在。
 - 页脚统一 `vX.Y.Z · build yymmddhhmm`，构建期注入，禁止硬编码。
 
 ### 7.2 现状不足
 - 无废弃 / 弃用策略（deprecation policy）：功能弃用、文件弃用（如 `lang.ini`、`landing/` 静态稿）的告知周期与移除节奏未定义。
-- 无「安全版本支持矩阵」的自动同步机制：`SECURITY.md` 曾长期停在 `2.2.x`（见 §3.2）。
+- `SECURITY.md` 支持版本表已纳入 `check:version`（v2.3.23 起），不再依赖人工核对。
 - CHANGELOG 与 `tasks-done.md` 存在内容重叠，需明确「CHANGELOG 记变更、tasks-done 记任务闭环」。
 
 ### 7.3 目标与检查清单
 - `[待实现]` 新增废弃策略：弃用公告 → 至少两个 minor 版本保留兼容 → CHANGELOG 标注 → 移除；`landing/` 静态稿与 `lang.ini` 按此执行。
-- `[待实现]` bump 清单扩展：把 `SECURITY.md` 的支持版本表纳入 §8.2 校验，避免再次漂移。
+- ✅ 已完成（v2.3.23）：`SECURITY.md` 支持版本表纳入 §8.2 校验（`check:version`），bump 只需 `version:sync` 一次写全。
 - **职责边界（立即生效）**：CHANGELOG 记录「用户可感知的变更」，tasks-done 记录「任务闭环过程」，两者不互为副本。
 
 ---
@@ -173,12 +174,13 @@
 - 根文档大写 `README.MD` / `CHANGELOG.MD`、`docs/` 下小写 `.md`；标题层级与术语表统一。
 
 ### 8.2 现状不足
-- 双门禁只校验链接与根目录，**不校验内容事实**（三语、命令、版本号曾多次漂移）。
+- 门禁已覆盖版本事实（`check:version`，29 处展示位）与三语文案键集合（`check:i18n`，v2.3.23 起进 CI）；仍未覆盖：CLI 命令与 `ci.yml` 的逐条比对、远程 URL 唯一性、术语一致性（见 §8.3）。
 - 无文档 owner / 审阅周期；新增文档的三处登记靠人工执行。
 - 无术语一致性自动检查（产品名 / 模块名 / 功能 1–7 / 语言代码）。
 
 ### 8.3 目标与检查清单
-- `[待实现]` 事实一致性门禁：校验文档标题版本 == 权威源、CLI 命令与 `ci.yml` 一致、远程 URL 唯一、三语代码齐全，纳入 CI。
+- ✅ 部分完成（v2.3.23）：文档标题版本 / README / tokens / SECURITY 支持版本等 29 处已由 `check:version` 纳入 CI；三语代码由 `check:i18n` 纳入 CI。
+- `[待实现]` 剩余事实门禁：CLI 命令清单与 `ci.yml` 逐步比对、远程 URL 唯一性扫描。
 - `[待实现]` 每份 `docs/*.md` 在标题下加「所有者 / 最后复核日期」一行；每半年复核一次。
 - `[待实现]` 术语表（`CONTRIBUTING.md` §5）作为唯一来源，新增术语先入表再写文档；`check:docs` 增加术语拼写检查。
 - **立即生效**：规划项必须显式标注 `[待实现]` 或登记 `docs/tasks.md`，禁止写成既成事实；历史产物（`reports/`）不作事实来源。
@@ -195,7 +197,7 @@
 - [ ] §4 性能指标已实测且未超阈值 20%；无不明的性能退化
 - [ ] §5 日志级别 / 错误码 / 轮转已就绪；CI 失败通知已启用
 - [ ] §6 归档 + SHA 校验通过；回滚步骤可执行；升级兼容说明已写
-- [ ] §7 版本展示位 10/10 一致；CHANGELOG 新小节存在；废弃项已标注
-- [ ] §8 双门禁绿 + 事实一致性门禁绿；三处登记完成；无规划写成既成事实
+- [ ] §7 `npm run check:version` 零漂移（29 处展示位）；CHANGELOG 新小节存在；废弃项已标注
+- [ ] §8 `check:docs` / `check:root-clean` / `check:version` / `check:i18n` 全绿；三处登记完成；无规划写成既成事实
 
 > 带 `[待实现]` 的项目在门口径转为强制前，发版检查以「已具备」项为基线，并在 Release 说明中列出未达标项（透明发布）。

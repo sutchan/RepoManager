@@ -1,4 +1,4 @@
-# Repo Manager 开发规范与贡献指南 v2.3.22
+# Repo Manager 开发规范与贡献指南 v2.3.23
 
 > 本文是 Repo Manager 仓库的**唯一开发规范来源**，规定「如何改代码、如何写文档、如何提交与评审」。
 > 本文存放于 `docs/`；所有贡献者（含 AI 协作会话）在动手前必须阅读本文。
@@ -74,6 +74,7 @@
 
 ```bash
 npm run check:root-clean                    # 根目录清洁度（CI 首步）
+npm run check:version                       # 版本号单一来源 ↔ 全部全局展示位一致性
 gofmt -l ./cmd ./internal                   # 输出应为空（CI 用 test -z "$(...)" 判定）
 go vet -tags nogui ./...                    # 静态检查
 go test -tags nogui -count=1 ./...          # 单元 / 临时目录集成测试
@@ -85,14 +86,20 @@ go build -tags nogui ./...                  # 编译（nogui 排除 GUI 包）
 go build -tags ci ./...                     # 编译 GUI 代码层（software driver，无需 C 工具链）
 npm ci                                      # 安装展示页依赖（CI）
 npm run check:docs                          # 文档相对链接（含大小写）
+npm run check:i18n                          # 三语文案键 parity（Dict ↔ zh / zh-Hant / en）
 npm run check:asset-refs                    # 静态资源引用扫描（S18，告警模式）
+npm run lint                                # 展示页 ESLint
+npm run type-check                          # 展示页 TypeScript（strict）
+npm run build                               # 展示页 Next.js 构建（check:seo 的前置）
+npm run check:seo                           # 站点 SEO / GEO 元信息与结构化数据
 
 go run ./cmd/repo-manager -h                # 命令行帮助
 ./scripts/build.ps1                         # 6 目标交叉编译（Windows / PowerShell）
 ./scripts/build.sh                          # 6 目标交叉编译（macOS / Linux）
 ```
 
-> `npm run dev` / `type-check` / `lint` / `build` / `landing:version` 服务于产品展示页与历史落地页，**不属于产品核心门禁**；产品质量门禁为上述 13 步（S18 未引用符号为强制门禁、资源引用为告警式检查），外加 §9.3 的 GUI 手动冒烟。
+> 注：本机若已 `npm ci`，`./...` 会把 `node_modules` 下的第三方 Go 文件（如 `flatted/golang`）也当作包扫描；`ci.yml` 的 Go 门禁在 `npm ci` 之前执行、`windows-smoke` 不装依赖，因此 CI 不受影响。本机想只扫本仓库代码时把 `./...` 换成 `./cmd/... ./internal/...` 即可，两种写法结果等价。
+> 两条「产品侧」命令只用于本地验收、不在 CI 门禁内：`npm run dev` / `npm run landing:version`（历史落地页 `landing/assets/version.js` 重新生成）。除它们之外的上述命令均与 `ci.yml` 的 `check` job 一一对应；S18 未引用符号为强制门禁、资源引用为告警式检查，§9.3 的 GUI 手动冒烟为发版前人工项。
 
 ### 2.1 技术栈与依赖矩阵
 
@@ -157,6 +164,10 @@ RepoManager/
 ├── scripts/                     # 工程脚本
 │   ├── check-doc-links.mjs      # 文档相对链接校验（npm run check:docs）
 │   ├── check-root-clean.mjs    # 根目录清洁度门禁（npm run check:root-clean）
+│   ├── check-seo.mjs           # 站点 SEO / GEO 元信息门禁（npm run check:seo）
+│   ├── version.mjs             # 版本单一来源的同步与校验（check:version / version:sync）
+│   ├── version-targets.mjs      # 全局版本展示位规则表（被 version.mjs 消费）
+│   ├── i18n-parity.test.mjs    # 三语键集合 parity（npm run check:i18n）
 │   ├── gen-landing-version.mjs # 落地页版本与 build 编号构建期注入（npm run landing:version）
 │   ├── package-release.sh      # Release 资产归档与 SHA256SUMS 生成
 │   ├── build.ps1                # Go 交叉编译（Windows / PowerShell）
@@ -201,7 +212,7 @@ RepoManager/
    - `.bat` 为批处理脚本，不纳入源码 200 行规则，但仍须按标签分节、保持可读。
 6. **临时文件统一落固定子目录**：一次性脚本、探针、调试日志、中间产物一律写入 `.tmp/`；工具正式产物（审计报告、覆盖率、`*-result.json` 等）写入 `reports/` / `coverage/` / `test-results/`。写入前先 `mkdir -p`，本轮产生的 `.tmp/` 内容在任务结束前清理；需长期留存的证据改写进 `docs/` 或测试断言。目录忽略规则以 `.gitignore` 实况为准，并在 ESLint / `tsconfig.json` / `check-doc-links.mjs` 中排除，避免临时脚本让门禁假红。**禁止**在仓库根或顶层散落 `.tmp-*.mjs`、`tmp-*.js`、`*.log`、`audit-*.json` 等；根目录白名单由 `scripts/check-root-clean.mjs` 强制校验（CI 首步），新增根目录工程文件须同时核对 `.gitignore` 与白名单。产品运行时的 `config.ini` / `repo-manager.log` 属 exe 同目录便携配置，不在此约束内。
 7. **新增 / 删除 / 重命名文档**须同步三处文档登记 + CHANGELOG Docs 记录：[`docs/README.md`](./README.md) §1 文档地图与 §3 目录树、本文 §3.1、[`MAINTAINERS.md`](./MAINTAINERS.md) §4 变更对照表；根 `README.MD` 面向使用者与构建者，只保留少量入口链接，**不再维护文档索引与目录树**。新增文档标题带当前版本号，并在 `CHANGELOG.MD` 对应版本的 `Docs` 分组记录。**新增根目录子目录**（如 `landing/`）还须登记 `scripts/check-root-clean.mjs` 的 `ALLOWED_DIRS` 白名单并核对 `.gitignore`。同一事实只在一处维护，其余用链接引用。
-8. **命名层次**：产品名 `Repo Manager`、Go 模块与二进制 `repo-manager`、平台仓库名 `sutchan/RepoManager`；本地 Git 远程以 `git remote -v` 为准（当前 `sutchan/RepoCleaner.git`，见 [MAINTAINERS.md §1](./MAINTAINERS.md) 与本文 §7.2）。本机目录名 `RepoManager` 与工作区文件 `RepoManager.code-workspace` 与产品名对应，v2.3.3 已完成技术标识同步。未完成事项见 [`tasks.md`](./tasks.md)。
+8. **命名层次**：产品名 `Repo Manager`、Go 模块与二进制 `repo-manager`、平台仓库名 `sutchan/RepoManager`；本地 Git 远程以 `git remote -v` 为准（推送目标 `origin` → `sutchan/RepoManager.git`，见 [MAINTAINERS.md §1](./MAINTAINERS.md) 与本文 §7.2）。本机目录名 `RepoManager` 与工作区文件 `RepoManager.code-workspace` 与产品名对应，v2.3.3 已完成技术标识同步。未完成事项见 [`tasks.md`](./tasks.md)。
 
 ---
 
@@ -349,7 +360,7 @@ v1.2.5
 
 ### 6.3 提交前检查
 
-按 §2 的 13 步门禁命令逐项执行（**唯一命令清单**，与 `ci.yml` 对齐，勿在此维护第二套），并额外确认：
+按 §2 的门禁命令清单逐项执行（**唯一命令清单**，与 `ci.yml` 对齐，勿在此维护第二套），并额外确认：
 
 ```bash
 git status --porcelain             # 无 node_modules / .next / *.log / *.tsbuildinfo / bin/ / .tmp/ 被跟踪
@@ -382,7 +393,7 @@ git diff --check                   # 无空白错误
 1. **禁止直接向 `main` 强推**；禁止 `--force` 覆盖 `main` / `dev` 历史。
 2. 短期分支合并后删除；保留提交历史，**不使用 squash 合并**，便于回滚。
 3. 分支名与提交 type 保持一致语义。
-4. 推送目标以 `git remote -v` 实况为准（当前 `https://github.com/sutchan/RepoCleaner.git`，远端名 `RepoCleaner` / `origin`）；平台仓库名为 `sutchan/RepoManager`（GitHub 改名后旧 URL 仍可访问）。两者并存属历史状态，详见 `MAINTAINERS.md` §1；禁止仅按文档硬编码远程地址。
+4. 推送目标以 `git remote -v` 实况为准（`origin` → `https://github.com/sutchan/RepoManager.git`；旧检出可能另有历史 remote `RepoCleaner`，推送一律用 `origin`）；平台仓库名为 `sutchan/RepoManager`（GitHub 改名后旧 URL 仍可访问）。两者并存属历史状态，详见 `MAINTAINERS.md` §1；禁止仅按文档硬编码远程地址。
 5. 单人小改动（≤ 3 个文件、纯文档/拼写）可直接提交到 `main`；涉及 ≥ 5 个文件、新增依赖或架构调整，须走 PR 流程（§9）。
 
 ---
@@ -403,20 +414,25 @@ git diff --check                   # 无空白错误
 
 **唯一权威源：`internal/buildinfo/version.go` 的 `Version` 常量**（Go 产品本体）。`package.json` 的 `version` 保持同步（供产品展示页与文档引用），禁止在任何页面 / 组件中硬编码版本号。
 
-每次 bump 需同步以下**全局展示位**（各一处）：
+版本信息分两层，避免「一处漏改、满仓漂移」：
 
-- `internal/buildinfo/version.go` → `Version` 常量（产品唯一权威源）
-- `package.json` / `package-lock.json` → `version`（顶层与 `packages[""]` 两处）
-- `README.MD`（根） → 版本徽章 `Version-X.Y.Z` 与页脚版本号
-- `CHANGELOG.MD`（根） → 新增对应版本小节（置于最上方）
-- `docs/tokens.json` → `version`
-- `docs/DESIGN-SYSTEM.md`、`docs/README.md`、`docs/OPENSPEC.md`、`docs/CONTRIBUTING.md`、`docs/TROUBLESHOOTING.md`、`docs/MAINTAINERS.md`、`docs/INSTALL.md`、`docs/CLI-REFERENCE.md`、`docs/USER-GUIDE.md`、`docs/PRODUCTION-READINESS.md`、`prototype/README.md` → 标题版本
-- `docs/tasks.md` → 头部「当前版本」说明
-- `.github/SECURITY.md` → 标题版本 + 支持版本表「最新 2.3.x」的历史多次遗漏，bump 时须显式核对
-- `.github/` 下其他 Community Health 文件 → 标题或首行注释版本
-- 被改动**代码文件**的头注释版本号
+| 层 | 范围 | 规则 | 校验 |
+|----|------|------|------|
+| **全局展示位** | `internal/buildinfo/version.go` 的 `Version`（权威源）；`package.json` / `package-lock.json` 的 `version`（顶层与 `packages[""]`）；`README.MD` 徽章 / 版本表 / 页脚；`docs/tokens.json`；`docs/tasks.md` 头部「当前版本」；`docs/INSTALL.md` 版本自检示例；`docs/*.md`、`landing/README.md`、`prototype/README.md`、`.github/*.md` 的**首行标题版本**；`.github/SECURITY.md` 支持版本表；`landing/assets/version.js` | 必须**恒等于**权威版本 | `npm run check:version`（CI 强制） |
+| **文件自版本** | 源码文件头注释（`// xxx.go vX.Y.Z`）、`CHANGELOG.MD` 历史小节、`docs/tasks-done.md` 历史记录 | 等于「该文件最近一次改动时的产品版本」，未改动即保留旧值 | 不校验，看到旧值属正常 |
 
-**禁止**：全仓库批量刷写所有源码文件的头注释；未改动文件头注释保持不变（头注释是文件自版本，不等于产品版本，看到旧版本与新版本并存属正常，不是版本漂移）。
+**同步与校验（唯一入口，勿手工多点改）**：
+
+```bash
+npm run version:sync    # 从权威源读出（或先手改 Version）后，自动写回全部全局展示位
+npm run check:version   # 只校验不改写；输出每处漂移的文件、现状值与期望值，退出码 1
+```
+
+`scripts/version.mjs`（校验 / 写回流程）与 `scripts/version-targets.mjs`（展示位规则表）是唯一实现：文本展示位按「只捕获版本号本身」的正则就地替换（不重排其他文本），`package.json` / `package-lock.json` 走结构化读写；首个匹配不上的展示位会报「规则失效」而不是静默跳过，因此新增 / 改写文档标题格式时须同步更新该脚本的规则表。CI 的 `check:version` 步骤在 `check:root-clean` 之后、其余门禁之前执行。
+
+**bump 流程**：① 改 `internal/buildinfo/version.go` 的 `Version`；② `npm run version:sync` 一次写完全部展示位；③ `npm run check:version` 复核为零漂移；④ 在 `CHANGELOG.MD` 顶部新增该版本小节（唯一手写步骤，因为内容是变更明细而非单一版本号）；⑤ 按 §6.3 跑全门禁。
+
+**禁止**：手工逐个文件改版本号（易漏改，且 CI 会拦）；全仓库批量刷写所有源码文件的头注释（头注释是文件自版本，不等于产品版本）；把历史版本改成新版本（`CHANGELOG.MD` / `docs/tasks-done.md` 中的旧版本号是事实记录）。
 
 **页脚版本与 build 编号（强制）**：应用页面的**页脚区**是版本号与 build 编号的唯一展示位置；页眉 / 顶部栏 / 其他区块一律不得出现版本号，页脚若原本展示「更新日期」一律改为 build 编号。
 
@@ -473,7 +489,7 @@ git diff --check                   # 无空白错误
 - [ ] 新增/修改的 UI 对齐 `docs/DESIGN-SYSTEM.md` 与 `docs/tokens.json`，无硬编码颜色
 - [ ] 主要容器与关键元素已加语义化 `id`（§4.4）
 - [ ] 无 `fmt.Println` 调试输出、无吞错（`_ = err`）、无未使用的 import / 变量；Go 代码已 `gofmt` 且导出符号有 doc 注释
-- [ ] §2 的 13 步门禁全部通过：`gofmt -l ./cmd ./internal` 无输出；`go vet/test/build` 用 `-tags nogui`、`go build -tags ci` 验证 GUI 层；`npm ci`、`check:docs`、`check:root-clean` 通过
+- [ ] §2 的门禁命令全部通过：`gofmt -l ./cmd ./internal` 无输出；`go vet/test/build` 用 `-tags nogui`、`go build -tags ci` 验证 GUI 层；`npm ci`、`check:docs`、`check:root-clean` 通过
 - [ ] 单文件 ≤ 200 行（代码文件）；超出已按职责拆分且不破坏导出契约
 - [ ] 平台层改动：路径经 `path/filepath` 处理、删除目标仅来自枚举、危险操作有二次确认
 - [ ] 提交信息格式合规，且含新版本号

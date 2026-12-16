@@ -1,9 +1,19 @@
 # Repo Manager 已完成任务 (docs/tasks-done.md)
 
-> 最后更新：**2026-12-10**（新增第二十五节：N7 站点 SEO / GEO 优化——新增 `/about` 页、每页独立元信息、robots / sitemap / manifest / JSON-LD、`check:seo` 门禁与 CI 接入；保持 v2.3.22）
+> 最后更新：**2026-12-16**（新增第二十六节：N8 全仓审查与版本号治理——`check:version` 门禁 + `version:sync` 一键写回、CI 补 `check:i18n`、文档版本 / 远程地址漂移与 CLI 日志句柄修复；bump v2.3.23）
 > 本文件归档已完成的任务（来源：用户初始 8 项综合审查任务 + 后续 v1.2.3–v1.2.6 演进 + 本轮剩余任务 + v2.0.0 Go 迁移清单 + v2.3.1 文档体系重新规划 + v2.3.2 任务核查 + v2.3.5 审查复核 + v2.3.8 文档标准化 + v2.3.10 冗余清理 + v2.3.12 剩余任务收口 + v2.3.16 代码审查修复 + 2026-11-29 CI 实证与测试加固 + v2.3.17 任务清单收口与发布门禁实证 + v2.3.18 Release 归档嵌套目录 + v2.3.19 GUI 启动递归修复 + v2.3.20 Windows 双窗口修复 + v2.3.21 展示页重构 + v2.3.22 全仓审查与语义化 id 收口 + v2.3.22 全功能复查）。
 > 未完成事项只在 [tasks.md](./tasks.md) 维护。
-> 结构说明：最新批次（二十五→十）按倒序置顶，随后为一～九历史批次；编号沿用归档批次，不按出现顺序排列。
+> 结构说明：最新批次（二十六→十）按倒序置顶，随后为一～九历史批次；编号沿用归档批次，不按出现顺序排列。
+
+## 二十六、全仓审查与版本号治理归档（2026-12-16）
+
+| ID | 任务 | 优先级 | 状态 | 结果 |
+|----|------|--------|------|------|
+| N8 | 审查项目（缺陷与安全 / 规范与原型对齐 / 版本号一致性 / 功能完整性），识别即修复并提交推送 | P1 | 已完成 | 用户指令（2026-12-16，四维范围经选项确认）。基线：仓库 `8a3e709`（v2.3.22），gofmt / vet(nogui) / go test(nogui 8 包) / build(nogui+ci) / lint / type-check / next build / check:seo / check:docs / check:root-clean / check:i18n / check:asset-refs 全过，源码 0 个超 200 行文件。发现并修复：① 版本号靠 15+ 处手工同步且已漂移（`docs/INSTALL.md` 自检示例 v2.3.17、`CODE_OF_CONDUCT` / `SUPPORT` 标题 v2.2.0），新增 `scripts/version.mjs`：`check:version` 校验 29 处全局展示位（文本按「只捕获版本号」正则、JSON 结构化读取，规则失配即判定失败），`version:sync` 一键写回（文本就地替换不重排、`package-lock.json` 仅两行变化）；② `check:i18n` 脚本已存在但从未进 CI，与「文案漂移由 CI 拦截」表述不符，补入 `gate`；③ `CONTRIBUTING §2` 与 `ci.yml` 漂移（缺 lint / type-check / build / check:seo，且把门禁内命令写成「不属于核心门禁」），清单重新对齐并去掉「13 步」硬计数（§6.3 / §9.2 同步）；④ 4 份文档称远程为 `sutchan/RepoCleaner.git`，实况 `sutchan/RepoManager.git`，按 `git remote -v`（2026-12-16）修正并刷新实查日期；⑤ `runCLI` 失败路径 `os.Exit(1)` 跳过 defer，日志句柄未关闭，改为退出前显式 `Close()`（幂等）。功能冒烟：`-dry-run 1·3·4`、实跑 3（写占位并设只读）/ 4（恢复可写）/ 6 / 7、`-json` 单对象、非法功能号退出 1、非交互确认退出 1、根目录 `/` 拒绝、`EXTRA_CLEAN_DIRS=../escape` 穿越探针未越界，均符合 `CLI-REFERENCE` §2 / `OPENSPEC` §3 契约。bump v2.3.22 → 2.3.23，由 `version:sync` 一次写全展示位（含 13 份文档标题、README 徽章 / 版本表 / 页脚、tokens、SECURITY 支持版本、落地页 version.js）。 |
+
+> 来源：2026-12-16 用户直接指令（审查项目）。本轮同时确立版本号两层治理模型（全局展示位机器校验 / 文件自版本不校验），详见 [CONTRIBUTING.md §8.2](./CONTRIBUTING.md)。
+
+---
 
 ## 二十五、站点 SEO / GEO 优化归档（2026-12-10）
 

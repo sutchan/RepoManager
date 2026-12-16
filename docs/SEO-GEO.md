@@ -1,4 +1,4 @@
-# Repo Manager 仓库 SEO / GEO 优化方案 v2.3.22
+# Repo Manager 仓库 SEO / GEO 优化方案 v2.3.23
 
 > 本文记录 GitHub 仓库页面的搜索引擎优化（SEO）与生成式引擎优化（GEO）方案、已实施变更、优化前后对比及效果评估方法。
 > 适用对象：`https://github.com/sutchan/RepoManager`；产品展示页：`https://repo.appti.cn`。

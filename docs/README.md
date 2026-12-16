@@ -1,4 +1,4 @@
-# Repo Manager 文档中心 v2.3.22
+# Repo Manager 文档中心 v2.3.23
 
 > 本目录是 Repo Manager **所有规范与规格文档的唯一归档位置**。
 > 仓库根只保留面向使用者的入口 [README.MD](../README.MD)、变更历史 [CHANGELOG.MD](../CHANGELOG.MD) 与 [LICENSE](../LICENSE)。
@@ -56,7 +56,7 @@ GitHub 会自动识别仓库根、`docs/` 与 `.github/` 下的特定文件。�
 
 ### 1.2 命名与仓库现状
 
-产品名是 `Repo Manager`，Go 模块 / 二进制是 `repo-manager`，平台仓库名 / 文档链接目标是 `sutchan/RepoManager`；**本地 Git 远程以 `git remote -v` 实况为准**（当前 `sutchan/RepoCleaner.git`）。本机目录名 `RepoManager` 与工作区文件 `RepoManager.code-workspace` 与产品名对应，v2.3.3 已完成模块 / import / 命令 / 日志 / 应用内文案同步。完整对照与决策见 [MAINTAINERS.md §1](./MAINTAINERS.md)。文档标题与正文一律按产品名 `Repo Manager` 书写，命令、路径与链接按实况书写。
+产品名是 `Repo Manager`，Go 模块 / 二进制是 `repo-manager`，平台仓库名 / 文档链接目标是 `sutchan/RepoManager`；**本地 Git 远程以 `git remote -v` 实况为准**（推送目标 `origin` → `sutchan/RepoManager.git`；个别旧检出可能同时保留历史 remote `RepoCleaner`，推送一律使用 `origin`）。本机目录名 `RepoManager` 与工作区文件 `RepoManager.code-workspace` 与产品名对应，v2.3.3 已完成模块 / import / 命令 / 日志 / 应用内文案同步。完整对照与决策见 [MAINTAINERS.md §1](./MAINTAINERS.md)。文档标题与正文一律按产品名 `Repo Manager` 书写，命令、路径与链接按实况书写。
 
 ---
 
@@ -71,7 +71,7 @@ GitHub 会自动识别仓库根、`docs/` 与 `.github/` 下的特定文件。�
 | 贡献者，准备改代码 | [CONTRIBUTING.md](./CONTRIBUTING.md) §2 环境 → §3 目录 → §4～§5 编码与命名 → §6～§9 提交/分支/审查 |
 | 想确认某项功能的行为 | [OPENSPEC.md](./OPENSPEC.md) §3 功能规格 → §7 已知限制 |
 | 改 UI / 加组件 | [DESIGN-SYSTEM.md](./DESIGN-SYSTEM.md) §2 令牌 → §3 组件库 → §7 差距清单；令牌值见 [tokens.json](./tokens.json) |
-| 发版 / bump 版本 | [CONTRIBUTING.md](./CONTRIBUTING.md) §8 → [MAINTAINERS.md §3](./MAINTAINERS.md) → [CHANGELOG.MD](../CHANGELOG.MD) |
+| 发版 / bump 版本 | 改 `internal/buildinfo/version.go` 的 `Version` → `npm run version:sync` → `npm run check:version` → [CONTRIBUTING.md](./CONTRIBUTING.md) §8 → [MAINTAINERS.md §3](./MAINTAINERS.md) → [CHANGELOG.MD](../CHANGELOG.MD) |
 | 维护仓库设置 / 查命名与已知差距 | [MAINTAINERS.md](./MAINTAINERS.md) §1 / §2 / §6 |
 | 改站点页面 / 调 SEO 与结构化数据 | [SEO-GEO-SITE.md](./SEO-GEO-SITE.md) → [DESIGN-SYSTEM.md](./DESIGN-SYSTEM.md) §3.2 → `npm run check:seo` |
 | 新增或归档任务 | [tasks.md](./tasks.md)（唯一未完成来源）→ [tasks-done.md](./tasks-done.md) |

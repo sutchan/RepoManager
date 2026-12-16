@@ -1,4 +1,4 @@
-# .github/workflows/ci.yml v2.3.22
+# .github/workflows/ci.yml v2.3.23
 # 仓库级门禁（行为契约见 docs/CONTRIBUTING.md §8.4 / §9.1）：
 # check 跑全套静态 / 测试门禁；windows-smoke 在 Windows runner 验证平台层代码；
 # gui-build 在 Linux 验证默认标签的完整 Fyne GUI 编译。
@@ -38,6 +38,10 @@ jobs:
 
       - name: check:root-clean
         run: npm run check:root-clean
+
+      # 版本号单一来源（internal/buildinfo/version.go）与全部全局展示位的一致性。
+      - name: check:version
+        run: npm run check:version
 
       - name: gofmt
         run: test -z "$(gofmt -l ./cmd ./internal)"
@@ -79,6 +83,10 @@ jobs:
 
       - name: check:docs
         run: npm run check:docs
+
+      # 三语文案键集合 parity（Dict 契约 ↔ zh / zh-Hant / en 字典）。
+      - name: check:i18n
+        run: npm run check:i18n
 
       - name: check:asset-refs (S18)
         run: npm run check:asset-refs

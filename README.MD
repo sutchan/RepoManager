@@ -4,7 +4,7 @@
 
 [![Platform](https://img.shields.io/badge/Platform-Win%20%7C%20macOS%20%7C%20Linux-blue?style=flat)](https://github.com/sutchan/RepoManager)
 [![Go](https://img.shields.io/badge/Go-1.25%2B-00ADD8?style=flat&logo=go&logoColor=white)](https://go.dev)
-[![Version](https://img.shields.io/badge/Version-2.3.22-green?style=flat)](https://github.com/sutchan/RepoManager)
+[![Version](https://img.shields.io/badge/Version-2.3.23-green?style=flat)](https://github.com/sutchan/RepoManager)
 [![License](https://img.shields.io/badge/License-MIT-orange?style=flat)](https://github.com/sutchan/RepoManager)
 [![i18n](https://img.shields.io/badge/i18n-简中%2F繁中%2FEnglish-9C27B0?style=flat)](https://github.com/sutchan/RepoManager)
 
@@ -278,7 +278,7 @@ A：功能 3 禁用并替换 `.next` 缓存，功能 4 恢复；只想释放空�
 | 项目名 | Repo Manager（Go 模块 / 二进制名 `repo-manager`） |
 | 仓库 | https://github.com/sutchan/RepoManager |
 | 产品展示页 | https://repo.appti.cn |
-| 当前版本 | 2.3.22（以 `internal/buildinfo/version.go` 为准） |
+| 当前版本 | 2.3.23（以 `internal/buildinfo/version.go` 为准） |
 | 许可证 | MIT |
 | 文档中心 | [docs/README.md](./docs/README.md) |
 | SEO / GEO 记录 | [docs/SEO-GEO.md](./docs/SEO-GEO.md) |
@@ -299,6 +299,6 @@ A：功能 3 禁用并替换 `.next` 缓存，功能 4 恢复；只想释放空�
 
 <div align="center">
 
-Repo Manager v2.3.22 · MIT License · [MIT 许可证](./LICENSE) · [文档中心](./docs/README.md)
+Repo Manager v2.3.23 · MIT License · [MIT 许可证](./LICENSE) · [文档中心](./docs/README.md)
 
 </div>

@@ -1,4 +1,4 @@
-// cmd/repo-manager/cli.go v2.3.16
+// cmd/repo-manager/cli.go v2.3.23
 
 package main
 
@@ -86,6 +86,8 @@ func runCLI(p platform.Platform, cfgPath string, cfg *config.Config, fn int, roo
 		if !useJSON {
 			fmt.Fprintf(os.Stderr, d.ErrorPrefix+"\n", runErr)
 		}
+		// os.Exit 会跳过 defer，这里显式关闭日志句柄，避免失败路径留下未释放的文件句柄。
+		fileLog.Close()
 		os.Exit(1)
 	}
 	// 命令行模式记住本次使用的目录；预演不写盘（对齐 OPENSPEC §4.7「不修改任何文件」）。

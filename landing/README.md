@@ -1,4 +1,4 @@
-# Repo Manager 落地页目录 (landing/) v2.3.22
+# Repo Manager 落地页目录 (landing/) v2.3.23
 
 > **定位**：`landing/` 为历史静态稿（`index.html` + `assets/`），保留作视觉参考与 `check:i18n` 文案样本；**线上 `https://repo.appti.cn/` 由仓库根 `src/` 的 Next.js 产品展示页经 Vercel 构建部署**（v2.3.21 起重构，版块与语义 id 见 [`docs/DESIGN-SYSTEM.md` §3.2](../docs/DESIGN-SYSTEM.md)），本目录不再是发布落点。
 > 本文件记录目标受众、页面结构、视觉与交互要求、内容维护方式；功能事实见 [`docs/OPENSPEC.md`](../docs/OPENSPEC.md)，技术栈见 [`docs/CONTRIBUTING.md` §2.1](../docs/CONTRIBUTING.md)，版本历史见 [`CHANGELOG.MD`](../CHANGELOG.MD)。
@@ -40,7 +40,7 @@
 ## 3. 内容约定
 
 1. 入口为 `landing/index.html`，静态资源放 `landing/assets/` 并用相对路径引用，可直接静态预览；产物写 `landing/dist/` 或 `landing/out/`（已被 `.gitignore` 忽略）。
-2. 文案事实与 [`OPENSPEC.md`](../docs/OPENSPEC.md) 一致，禁止虚构容量、耗时、用户量；产品名用 `Repo Manager`，二进制 `repo-manager`、平台仓库名 `sutchan/RepoManager` 按实况书写；本地 Git 远程以 `git remote -v` 为准（当前 `sutchan/RepoCleaner.git`），对照见 [`MAINTAINERS.md` §1](../docs/MAINTAINERS.md)。
+2. 文案事实与 [`OPENSPEC.md`](../docs/OPENSPEC.md) 一致，禁止虚构容量、耗时、用户量；产品名用 `Repo Manager`，二进制 `repo-manager`、平台仓库名 `sutchan/RepoManager` 按实况书写；本地 Git 远程以 `git remote -v` 为准（推送目标 `origin` → `sutchan/RepoManager.git`），对照见 [`MAINTAINERS.md` §1](../docs/MAINTAINERS.md)。
 3. 视觉对齐 [`DESIGN-SYSTEM.md`](../docs/DESIGN-SYSTEM.md) 与 [`tokens.json`](../docs/tokens.json)；新板块沿用既有令牌，不引入第二套配色。
 4. 多语言按「简中 → 繁中 → 英文」优先级：词条集中在 `assets/dict.js`，切换 UI 覆盖全部语言，偏好写入 `localStorage`（枚举校验），`<html lang>` 同步 `zh` / `zh-Hant` / `en`；繁中使用台湾用语（設定 / 搜尋 / 檔案 / 複製 / 匯入）。
 5. 页脚 `#landing-version` 展示 `vX.Y.Z · build yymmddhhmm`（10 位）；版本号取自 [`internal/buildinfo/version.go`](../internal/buildinfo/version.go) 的 `Version`，build 编号由 `npm run landing:version` 构建期写入 `assets/version.js`；**禁止硬编码、禁止运行时生成**，注入缺失时显示降级文案；页眉与其他区块不得出现版本号。
