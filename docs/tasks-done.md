@@ -1,9 +1,15 @@
 # Repo Manager 已完成任务 (docs/tasks-done.md)
 
-> 最后更新：**2026-12-18**（新增第二十七节：N9 项目进度审查 + 根目录 `PROMPT.md` 接力执行指令 + 白名单登记 + bump v2.3.24）
+> 最后更新：**2026-12-18**（新增第二十八节：依赖安全修复——`npm audit fix --force` 消除全部 15 个漏洞，`next` 升 16.5.3，全套门禁通过）
 > 本文件归档已完成的任务（来源：用户初始 8 项综合审查任务 + 后续 v1.2.3–v1.2.6 演进 + 本轮剩余任务 + v2.0.0 Go 迁移清单 + v2.3.1 文档体系重新规划 + v2.3.2 任务核查 + v2.3.5 审查复核 + v2.3.8 文档标准化 + v2.3.10 冗余清理 + v2.3.12 剩余任务收口 + v2.3.16 代码审查修复 + 2026-11-29 CI 实证与测试加固 + v2.3.17 任务清单收口与发布门禁实证 + v2.3.18 Release 归档嵌套目录 + v2.3.19 GUI 启动递归修复 + v2.3.20 Windows 双窗口修复 + v2.3.21 展示页重构 + v2.3.22 全仓审查与语义化 id 收口 + v2.3.22 全功能复查）。
 > 未完成事项只在 [tasks.md](./tasks.md) 维护。
-> 结构说明：最新批次（二十七→十）按倒序置顶，随后为一～九历史批次；编号沿用归档批次，不按出现顺序排列。
+> 结构说明：最新批次（二十八→十）按倒序置顶，随后为一～九历史批次；编号沿用归档批次，不按出现顺序排列。
+
+## 二十八、依赖安全修复归档（2026-12-18）
+
+| ID | 任务 | 优先级 | 状态 | 结果 |
+|----|------|--------|------|------|
+| DEP1 | 修复 npm 依赖漏洞（用户「继续」指令，方向 / 策略经弹窗确认） | P1 | 已完成 | 基线 `npm audit` 15 个漏洞（2 critical：`next` 16.3.0 多项 RCE / `cross-spawn` Windows 命令注入；5 high：`brace-expansion` / `js-yaml` / `sharp` / `source-map-js` / `zod`；8 moderate：`@typescript-eslint/*` / `minimatch` / `semver` 等）。钉死版本使非强制 `npm audit fix` 无效（dry-run 实证），按用户选定策略执行 `npm audit fix --force`：`next` 16.3.0 → `^16.5.3`（`eslint-config-next` 保持 16.3.0），改 29 包，`npm audit` 复核 `found 0 vulnerabilities`。未改 Go 源码与产品版本（未发布不另 bump，保持 2.3.24）。全套门禁通过：root-clean / version / docs（391 链接）/ i18n（5/5）/ asset-refs / lint / type-check / next build（Next 16.5.3，6 路由）/ check:seo 全绿；Go gofmt（LF 副本）复核为空。 |
 
 ## 二十七、项目进度审查与接力指令归档（2026-12-18）
 

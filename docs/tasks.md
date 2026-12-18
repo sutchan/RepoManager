@@ -1,6 +1,6 @@
 # Repo Manager 任务清单 (docs/tasks.md)
 
-> 最后更新：**2026-12-18**（进度审查：已完成 26 批全部归档、当前无进行中 / 待办 / 待验证项；新增根目录 `PROMPT.md` 接力执行指令并登记 `check:root-clean` 白名单，bump v2.3.24）
+> 最后更新：**2026-12-18**（依赖安全修复：`npm audit fix --force` 消除全部 15 个漏洞，`next` 升至 16.5.3；全套门禁通过，按惯例未发布不另 bump，保持 v2.3.24）
 > 登记记录：2026-11-25 依据 [ARCHITECTURE.md §7](./ARCHITECTURE.md) 快照登记 S1–S9；2026-11-26 依据同文 §7.4 补充评估登记 S10–S15，并新增「待验证技术细节」T1–T5。责任人默认为维护者（@sutchan）+ AI 协作会话，计划完成时间为明确日期；完成后归档至 [tasks-done.md](./tasks-done.md)。
 > 维护约定：已完成任务归档至 [tasks-done.md](./tasks-done.md)；本文件仅保留进行中 / 待办任务。
 > 全局版本唯一来源：`internal/buildinfo/version.go` 的 `Version`（当前 **2.3.24**）。
@@ -42,6 +42,8 @@
 > 本轮记录（v2.3.22 / 2026-12-10）：登记并完成 N7——用户要求「为应用的所有页面制定全面 SEO / GEO 方案」。核实站点现状：仅 `/` 一页、`metadata` 只有 title / description / keywords、无 canonical / og:image / robots / sitemap / JSON-LD，且首页是 `"use client"` 无法导出页面级 metadata。落地：① 新增 `src/lib/seo/site.ts`（站点常量 + `PAGES` 注册表 + `absoluteUrl`）与 `src/lib/seo/jsonld.ts`（WebSite / SoftwareApplication / FAQPage / BreadcrumbList / AboutPage 构造器）；② 首页拆为服务端 `src/app/page.tsx`（metadata + 3 段 JSON-LD）+ 客户端 `src/components/landing/home-view.tsx`；③ 新增 `/about` 项目信息与引用页（事实表、能力边界、版本权威源、一句话引用 + BibTeX、面包屑、相关链接），文案数据在 `src/lib/seo/about.ts`；④ 新增 `robots.ts` / `sitemap.ts` / `manifest.ts`，OG 图 `public/og/repo-manager.png`（1280×640）；⑤ `layout.tsx` 补 `metadataBase`、canonical、OG / Twitter 大卡、robots、manifest 与 `skip-to-content`；⑥ 页头支持二级页（跨页锚点、无回调时隐藏语言切换），各区块补 `aria-labelledby` 与 `*-eyebrow` / `*-lead` / 卡片 `-title` / `-desc` id；⑦ 新增 `scripts/check-seo.mjs` + `npm run check:seo`，CI `gate` 增加 lint → type-check → build → check:seo；⑧ 新增 `docs/SEO-GEO-SITE.md` 并同步 `SEO-GEO.md` / `DESIGN-SYSTEM §3.2` / `docs/README` / CHANGELOG。门禁：lint / type-check / next build（`/`、`/about`、`/robots.txt`、`/sitemap.xml`、`/manifest.webmanifest` 全部静态预渲染）/ check:seo（2 页 + robots + sitemap + manifest + OG 全合规）/ check:docs / check:root-clean / check:i18n / check:asset-refs 全过。保持 v2.3.22（尚未发布，不另 bump）。归档至 [tasks-done.md 第二十五节](./tasks-done.md)。
 
 > 本轮记录（v2.3.24 / 2026-12-18）：登记并完成 N9——用户要求审查项目进度并在根目录创建适配本项目的 `PROMPT.md`。进度审查结论：26 批任务全部归档、当前无进行中 / 待办 / 待验证项，责任人默认为 @sutchan + AI 协作会话，历次任务均在计划日期内完成（详见 [tasks-done.md 第二十七节](./tasks-done.md)）。落地：新增 `PROMPT.md`（接力指令按本项目适配：状态来源改为 tasks 双文件 + CHANGELOG、验收命令写入 Go + Next.js 完整门禁块、铁律补版本 / 任务单一来源与目录约束）；`scripts/check-root-clean.mjs` 白名单登记 `PROMPT.md`（否则 `check:root-clean` 报未登记条目）；bump v2.3.23 → v2.3.24 并由 `version:sync` 写全 29 处展示位、`check:version` 复核零漂移；CHANGELOG 新增 `[2.3.24]`。
+
+> 本轮记录（v2.3.24 / 2026-12-18 · 依赖安全修复）：用户指令「继续」后经两轮弹窗确认方向为「仅修复依赖漏洞」、策略为「`audit fix --force` 全量」。基线 `npm audit` 15 个漏洞（2 critical：`next` RCE、`cross-spawn` Windows 命令注入；5 high；8 moderate），钉死的 `next@16.3.0` 非强制修复无效。执行 `npm audit fix --force`：`next` 由 16.3.0 → `^16.5.3`（`eslint-config-next` 保持 16.3.0），共改 29 包，`found 0 vulnerabilities`（`npm audit` 复核确认）。未改动 Go 源码、未改产品版本（遵循历史 N6/N7「尚未发布不另 bump」惯例，避免 29 处展示位无谓漂移）。全套门禁通过：`check:root-clean`（29 条目）/ `check:version`（29 处零漂移）/ `check:docs`（391 链接 0 失效）/ `check:i18n`（5/5）/ `check:asset-refs` / `lint` / `type-check` / `next build`（Next 16.5.3，6 路由预渲染）/ `check:seo` 全绿；Go 源码未改，`gofmt`（LF 副本）复核为空。三项决策均经用户弹窗确认，未自行拍板。
 
 ---
 
