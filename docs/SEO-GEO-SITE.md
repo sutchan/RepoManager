@@ -1,4 +1,4 @@
-# Repo Manager 站点 SEO / GEO 优化方案 v2.3.23
+# Repo Manager 站点 SEO / GEO 优化方案 v2.3.24
 
 > 适用对象：产品展示站 `https://repo.appti.cn`（仓库根 `src/`，Next.js 16 App Router，静态预渲染，Vercel 托管）。
 > 仓库页面（GitHub Description / Topics / README / Release / Wiki）的方案见 [SEO-GEO.md](./SEO-GEO.md)，两者不重复维护同一事实。

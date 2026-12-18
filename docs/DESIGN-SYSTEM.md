@@ -1,4 +1,4 @@
-# Repo Manager 设计系统 (Design System) v2.3.23
+# Repo Manager 设计系统 (Design System) v2.3.24
 
 > **本文定位**：Repo Manager 的**唯一 UI 设计规范来源**，规定设计令牌、界面结构与交互标准。
 > **v2.0.0 起**：实际 UI 为 **Go + Fyne 桌面 GUI**（`internal/ui`），配色沿用本文 §2.1 设计令牌；仓库根 `src/` 的 Next.js 应用自 **v2.3.21** 起为**对外产品展示页**（线上 `https://repo.appti.cn/`，Vercel 构建部署），不再承载 mock 扫描仪表盘；§3.1 / §3.2 描述其组件与版块结构。

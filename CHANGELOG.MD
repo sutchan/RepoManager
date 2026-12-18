@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [2.3.24] - 2026-12-18
+
+### Added
+- **项目接力执行指令 `PROMPT.md`** - 在仓库根新增 `PROMPT.md`，把通用接力指令适配到本项目（Go CLI / 引擎 + Next.js 展示页双栈）：状态来源改用现有的 `docs/tasks.md` 头部记录 / `docs/tasks-done.md` / `CHANGELOG.MD`（项目无 `docs/STATE.md`）；验收命令填入与 `ci.yml` check job 一一对应的完整门禁块；铁律补充版本单一来源、任务单一来源、三语 parity、临时文件目录与根目录白名单等本项目约定
+
+### Changed
+- **根目录白名单登记** - `scripts/check-root-clean.mjs` 的 `ALLOWED_FILES` 新增 `PROMPT.md`，使新增根目录文档不触发 `check:root-clean` 红灯
+- **版本** - bump `2.3.23 → 2.3.24`（patch：新增工程文档与门禁白名单登记，无产品功能行为变更）；`version:sync` 写回 29 处展示位，`check:version` 复核零漂移
+
+---
+
 ## [2.3.23] - 2026-12-16
 
 ### Added
