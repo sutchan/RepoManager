@@ -2,6 +2,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { OG_IMAGE, PAGES, REPO_URL, SITE_NAME, SITE_URL } from "@/lib/seo/site";
+import GoogleAnalytics from '@/components/google-analytics';
 
 const home = PAGES[0];
 
@@ -67,6 +68,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="zh" id="root-html">
       <body id="root-body" className="font-sans antialiased">
+        <GoogleAnalytics />
         {/* 键盘用户第一个焦点即可跳过导航；视觉上仅在聚焦时出现。 */}
         <a
           id="skip-to-content"
